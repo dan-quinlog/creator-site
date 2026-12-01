@@ -3,7 +3,7 @@
 A social-feed style site for a local business: business info on the left, a contact call-to-action on the right, and an endless-scroll project feed in the center. The owner logs in to manage posts and read contact requests. Shared rules in `../CLAUDE.md` and `~/.claude/CLAUDE.md` also apply.
 
 ## Project facts
-- AWS profile: `neechan` (pass `--profile neechan` on every `ampx`/AWS command)
+- AWS profile: `nee` (pass `--profile nee` on every `ampx`/AWS command). Requires an MFA/SSO login before use; if commands fail with expired or missing credentials, ask me to re-authenticate.
 - AWS region: `us-east-1`
 - IaC: Amplify Gen 2 (`amplify/`)
 - Narrow tests: `npm run test:changed`. Full suite (promotions only): `npm run test:full`
