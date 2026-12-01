@@ -1,6 +1,8 @@
 import { defineBackend } from '@aws-amplify/backend'
+import { PolicyStatement } from 'aws-cdk-lib/aws-iam'
 import { auth } from './auth/resource'
 import { data } from './data/resource'
+import { publicFeed } from './functions/publicFeed/resource'
 import { reactions } from './functions/reactions/resource'
 import { storage } from './storage/resource'
 
@@ -9,6 +11,7 @@ const backend = defineBackend({
   data,
   storage,
   reactions,
+  publicFeed,
 })
 
 // Only an admin can create users (the business owner). Visitors never sign up.
@@ -33,3 +36,13 @@ reactionTable.grant(
 
 backend.reactions.addEnvironment('POST_TABLE_NAME', postTable.tableName)
 backend.reactions.addEnvironment('POST_REACTION_TABLE_NAME', reactionTable.tableName)
+
+// Public feed Lambda: read-only queries on the Post status index.
+const publicFeedFn = backend.publicFeed.resources.lambda
+publicFeedFn.addToRolePolicy(
+  new PolicyStatement({
+    actions: ['dynamodb:Query'],
+    resources: [`${postTable.tableArn}/index/byStatus`],
+  }),
+)
+backend.publicFeed.addEnvironment('POST_TABLE_NAME', postTable.tableName)

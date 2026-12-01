@@ -1,13 +1,14 @@
 import { type ClientSchema, a, defineData } from '@aws-amplify/backend'
+import { publicFeed } from '../functions/publicFeed/resource'
 import { reactions } from '../functions/reactions/resource'
 
 /*
  * Access patterns
  * ---------------
  * Post
- *  1. Public: list published posts newest first, paged      -> publicFeed (JS resolver on GSI byStatus,
+ *  1. Public: list published posts newest first, paged      -> publicFeed (Lambda querying GSI byStatus,
  *     status = published, publishedAt DESC). Returns PublicPost only, so drafts and internal fields
- *     never reach visitors.
+ *     never reach visitors. (A Lambda, because custom JS resolvers can't use identity pool auth.)
  *  2. Owner: list posts of one status newest first, paged     -> listPostsByStatus (GSI byStatus)
  *  3. Owner: get / create / update / delete by id             -> model CRUD (Owner group only)
  *  Owner sets publishedAt, which is the date shown on the post (lets them backdate past projects).
@@ -92,7 +93,7 @@ const schema = a.schema({
     .arguments({ limit: a.integer(), nextToken: a.string() })
     .returns(a.ref('PublicPostPage'))
     .authorization((allow) => [allow.guest(), allow.authenticated('identityPool')])
-    .handler(a.handler.custom({ dataSource: a.ref('Post'), entry: './publicFeed.js' })),
+    .handler(a.handler.function(publicFeed)),
 
   ReactResult: a.customType({
     postId: a.id().required(),
