@@ -27,10 +27,17 @@ A social-feed style site for a local business: business info on the left, a cont
 The authoritative list is the comment at the top of `amplify/data/resource.ts`. Summary:
 ```
 Post { id, title, body, images: string[] (max 4 S3 keys), status: draft|published,
-       publishedAt (display date, owner may backdate), reactionCounts: AWSJSON }
+       publishedAt (display date, owner may backdate), tagIds: string[], reactionCounts: AWSJSON }
   GSI byStatus: status + publishedAt
-  Public reads go through the publicFeed query (JS resolver, status = published, newest first),
-  which returns PublicPost. Visitors have no model access, so drafts never leak.
+  Public reads go through the publicFeed query (Lambda on the byStatus index, status = published,
+  newest first, optional tagId filter), which returns PublicPost. Visitors have no Post model
+  access, so drafts never leak. Tag filtering reads ahead to fill each page (bounded per request);
+  fine for hundreds to a few thousand posts. Past that, add a PostTag index table.
+
+Tag { id, name }
+  Owner-created labels: project types ("Welding"), projects ("A-Frame Automation"), series
+  ("Billy's Corner"). Guests can list them; Owner CRUD. Posts reference tags by id; ids of deleted
+  tags are ignored by the UI (owner tools strip them on delete, phase 5).
   Owner: model CRUD + listPostsByStatus. reactionCounts is read-only to clients.
 
 PostReaction { postId (PK), visitorId (SK, Cognito identity id), emote }
@@ -51,11 +58,11 @@ SiteSettings { id: "SITE", emailAlertsEnabled, alertEmail }   (phase 7)
 
 ## Build phases (one feature branch + PR into dev each)
 0. Setup: Vite scaffold, strict TS, Vitest, scripts, this file.
-1. Layout shell: nature theme, 3-column responsive grid, branding placeholders, feed with fake posts, reaction bar (in-memory state).
+1. Layout shell: nature theme, 3-column responsive grid, branding placeholders, feed with fake posts, reaction bar and tag selector/chips (in-memory state).
 2. Backend: Amplify auth (Owner group, no self sign-up), storage, data models, publicFeed resolver, reactions Lambda; sandbox deploy after approval.
-3. Live feed: infinite scroll (IntersectionObserver sentinel), loading/empty/end states, gallery of up to 4 images, live reactions with optimistic updates (reuse `applyReaction`, roll back on error).
+3. Live feed: infinite scroll (IntersectionObserver sentinel), loading/empty/end states, gallery of up to 4 images, live reactions with optimistic updates (reuse `applyReaction`, roll back on error), tag selector driving `publicFeed(tagId)` (selected tag in the URL so filtered views can be shared).
 4. Contact modal: `<dialog>`, validation, honeypot, submitContact Lambda, success state.
-5. Owner tools: login, create/edit/delete posts (deleting also removes its reactions and images), draft/publish, image upload with client-side resize (max 4).
+5. Owner tools: login, create/edit/delete posts (deleting also removes its reactions and images), draft/publish, image upload with client-side resize (max 4), pick tags on a post, create/rename/delete tags (deleting strips the id from posts).
 6. Owner inbox: list contact requests, mark read/archived, "new" badge. Reaction totals per post in the admin post list.
 7. Email alerts: SiteSettings toggle + alert email in admin; stream-triggered Lambda sends via SES.
 
