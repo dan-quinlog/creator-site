@@ -56,3 +56,6 @@ SiteSettings { id: 'SITE', emailAlertsEnabled: boolean, alertEmail }
 ## Gotchas
 - TypeScript is 7.x (from the Vite template).
 - React StrictMode double-runs effects; guard effects that create records.
+- Run Vitest from `C:\...` (uppercase drive). A lowercase `c:\` cwd loads Vitest twice and every suite fails with "Cannot read properties of undefined (reading 'config')".
+- Vitest globals are off, so `src/test/setup.ts` calls Testing Library's `cleanup()` after each test.
+- Tests run with `css: true` but jsdom ignores media queries, so components render in the narrow (mobile) layout.
