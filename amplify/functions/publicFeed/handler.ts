@@ -27,11 +27,5 @@ const queryPublished: FeedQuery = async (limit, startKey) => {
 
 type Args = { limit?: number | null; nextToken?: string | null }
 
-export const handler = async (event: AppSyncResolverEvent<Args>) => {
-  const page = await getFeed(queryPublished, event.arguments)
-  return {
-    nextToken: page.nextToken,
-    // AWSJSON fields are returned as JSON strings.
-    items: page.items.map((p) => ({ ...p, reactionCounts: JSON.stringify(p.reactionCounts) })),
-  }
-}
+// AWSJSON fields (reactionCounts) are returned as plain objects; AppSync serializes them.
+export const handler = async (event: AppSyncResolverEvent<Args>) => getFeed(queryPublished, event.arguments)

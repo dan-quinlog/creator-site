@@ -39,8 +39,11 @@ const schema = a.schema({
       images: a.string().required().array(),
       status: a.ref('PostStatus').required(),
       publishedAt: a.datetime().required(),
-      /** Emote id -> count. Written only by the reactions Lambda. */
-      reactionCounts: a.json().authorization((allow) => [allow.group('Owner').to(['read'])]),
+      /**
+       * Emote id -> count. Written only by the reactions Lambda. Owner gets read + delete:
+       * a field without delete would block deleting the whole post.
+       */
+      reactionCounts: a.json().authorization((allow) => [allow.group('Owner').to(['read', 'delete'])]),
     })
     .secondaryIndexes((index) => [
       index('status').sortKeys(['publishedAt']).name('byStatus').queryField('listPostsByStatus'),

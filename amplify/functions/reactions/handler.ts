@@ -27,10 +27,9 @@ export const handler = async (event: ResolverEvent) => {
   if (!visitorId) throw new Error('Unauthorized: missing identity')
 
   switch (event.fieldName) {
-    case 'react': {
-      const result = await react(store, allowedEmotes, visitorId, event.arguments.postId ?? '', event.arguments.emote)
-      return { ...result, reactionCounts: JSON.stringify(result.reactionCounts) }
-    }
+    // AWSJSON fields are returned as plain objects; AppSync serializes them.
+    case 'react':
+      return react(store, allowedEmotes, visitorId, event.arguments.postId ?? '', event.arguments.emote)
     case 'myReactions':
       return myReactions(store, visitorId, event.arguments.postIds ?? [])
     default:
