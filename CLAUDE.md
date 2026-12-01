@@ -53,6 +53,12 @@ SiteSettings { id: "SITE", emailAlertsEnabled, alertEmail }   (phase 7)
   Owner get/update; alert Lambda reads by id.
 ```
 
+## Owner tools
+- `/admin` (lazy-loaded; visitors never download it). Amplify UI `Authenticator` with sign-up hidden, then an Owner-group check.
+- Layers: `OwnerBackend` (single Amplify calls, `src/admin/amplifyBackend.ts`) → `createOwnerApi` (multi-step operations: post delete removes reactions + images, tag delete strips posts) → pages get `OwnerApi` as a prop.
+- Images: `prepareImage` resizes in the browser (≤1600px, WebP or JPEG) before `uploadData` to `posts/<uuid>.<ext>`. The editor deletes photos uploaded during an abandoned edit, and deletes removed originals only after the post saves.
+- Hosting needs an SPA rewrite (`/<*>` → `/index.html`, 200) so `/admin` works on refresh.
+
 ## Calling the API from the frontend
 - Default auth mode is `userPool` (owner). Public calls (`publicFeed`, `react`, `myReactions`, `submitContact`) must pass `authMode: "identityPool"`, so visitors and the signed-in owner alike are identified by their identity id.
 
