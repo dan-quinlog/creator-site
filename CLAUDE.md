@@ -86,5 +86,6 @@ Remaining, in order (owner tools moved ahead of the live feed so real content ex
 - The `nee` SSO role can deploy (via the CDK bootstrap roles) but can't read or write data directly: no DynamoDB, AppSync list, CloudFormation resource, or Cognito admin access. Find the API id in the root stack outputs (`aws cloudformation describe-stacks`, `awsAppsyncApiId`). Tables are named `<Model>-<apiId>-NONE`. Test data has to go through the API.
 - React StrictMode double-runs effects; guard effects that create records.
 - Run Vitest from `C:\...` (uppercase drive). A lowercase `c:\` cwd loads Vitest twice and every suite fails with "Cannot read properties of undefined (reading 'config')".
+- The same drive-letter issue hits Node scripts (`tsx`) that import project files: Amplify loads twice and `generateClient()` says Amplify isn't configured. Run them from `C:\...` too.
 - Vitest globals are off, so `src/test/setup.ts` calls Testing Library's `cleanup()` after each test.
 - Tests run with `css: true` but jsdom ignores media queries, so components render in the narrow (mobile) layout.
