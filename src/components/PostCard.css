@@ -1,0 +1,29 @@
+.post {
+  overflow: hidden;
+}
+
+.post__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  padding: 1rem 1.25rem 0;
+}
+
+.post__header h3 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.post__header time {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.post__body {
+  margin: 0.5rem 0 0;
+  padding: 0 1.25rem 1rem;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
