@@ -1,5 +1,5 @@
 import type { BusinessConfig, ReactionEmote } from '../config/business'
-import type { Post } from '../types/post'
+import type { Post, Tag } from '../types/post'
 
 export const testBusiness: BusinessConfig = {
   name: 'Fern & Stone',
@@ -22,6 +22,7 @@ export function makePost(overrides: Partial<Post> = {}): Post {
     body: 'A path.',
     images: [],
     publishedAt: '2026-11-18T15:00:00Z',
+    tagIds: [],
     reactionCounts: {},
     ...overrides,
   }
@@ -31,4 +32,10 @@ export const testEmotes: ReactionEmote[] = [
   { id: 'love', label: 'Love it', emoji: '💚' },
   { id: 'wow', label: 'Wow', emoji: '😮' },
   { id: 'fern', label: 'Fern', emoji: '🌿', image: '/emotes/fern.svg' },
+]
+
+export const testTags: Tag[] = [
+  { id: 't-weld', name: 'Welding' },
+  { id: 't-aframe', name: 'A-Frame Automation' },
+  { id: 't-billy', name: "Billy's Corner" },
 ]

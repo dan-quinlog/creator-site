@@ -3,7 +3,7 @@
 A social-feed style site for a local business: business info on the left, a contact call-to-action on the right, and an endless-scroll project feed in the center. The owner logs in to manage posts and read contact requests. Shared rules in `../CLAUDE.md` and `~/.claude/CLAUDE.md` also apply.
 
 ## Project facts
-- AWS profile: `neechan` (pass `--profile neechan` on every `ampx`/AWS command)
+- AWS profile: `nee` (pass `--profile nee` on every `ampx`/AWS command). Requires an MFA/SSO login before use; if commands fail with expired or missing credentials, ask me to re-authenticate.
 - AWS region: `us-east-1`
 - IaC: Amplify Gen 2 (`amplify/`)
 - Narrow tests: `npm run test:changed`. Full suite (promotions only): `npm run test:full`
@@ -24,48 +24,60 @@ A social-feed style site for a local business: business info on the left, a cont
 - Email alerts: a Lambda on the ContactRequest DynamoDB stream reads `SiteSettings` and, if alerts are on, sends via SES. The sender identity must be verified in SES (`us-east-1`).
 
 ## Data model and access patterns
+The authoritative list is the comment at the top of `amplify/data/resource.ts`. Summary:
 ```
 Post { id, title, body, images: string[] (max 4 S3 keys), status: draft|published,
-       feed: 'MAIN', publishedAt, reactionCounts: AWSJSON (emote id -> count) }
-  GSI feed + publishedAt DESC
-  1. Public: list published posts newest first, paged (limit + nextToken), counts included
-  2. Owner: list all posts incl. drafts newest first
-  3. Owner: get/update/delete by id
-  auth: guest + authenticated read · group Owner full CRUD, except reactionCounts
-        (field-level: read-only to everyone; only the react Lambda writes it)
+       publishedAt (display date, owner may backdate), tagIds: string[], reactionCounts: AWSJSON }
+  GSI byStatus: status + publishedAt
+  Public reads go through the publicFeed query (Lambda on the byStatus index, status = published,
+  newest first, optional tagId filter), which returns PublicPost. Visitors have no Post model
+  access, so drafts never leak. Tag filtering reads ahead to fill each page (bounded per request);
+  fine for hundreds to a few thousand posts. Past that, add a PostTag index table.
 
-PostReaction { postId (PK), visitorId (SK, Cognito identity id), emote, updatedAt }
-  9.  Visitor: set/switch/remove my reaction  -> react(postId, emote | null) mutation (Lambda,
-      TransactWriteItems: put/delete PostReaction + ADD/subtract on Post.reactionCounts)
-  10. Visitor: get my reactions for the posts on screen -> myReactions(postIds) query (Lambda,
-      BatchGetItem on postId + visitorId)
-  11. Owner deletes a post: its PostReaction items are deleted too (query by postId)
-  auth: no direct client access; guest + authenticated may call react/myReactions
+Tag { id, name }
+  Owner-created labels: project types ("Welding"), projects ("A-Frame Automation"), series
+  ("Billy's Corner"). Guests can list them; Owner CRUD. Posts reference tags by id; ids of deleted
+  tags are ignored by the UI (owner tools strip them on delete, phase 5).
+  Owner: model CRUD + listPostsByStatus. reactionCounts is read-only to clients.
 
-ContactRequest { id, name, email, phone?, message, status: new|read|archived, createdAt }
-  4. Public: create only (honeypot field filtered client-side + in resolver)
-  5. Owner: list newest first, filter by status
-  6. Owner: update status / delete
-  auth: guest create · group Owner read/update/delete
+PostReaction { postId (PK), visitorId (SK, Cognito identity id), emote }
+  react / myReactions custom operations backed by the reactions Lambda (guest + identity pool auth).
+  Owner can read; no client writes.
 
-SiteSettings { id: 'SITE', emailAlertsEnabled: boolean, alertEmail }
-  7. Owner: get/update the single settings record
-  8. Alert Lambda: read settings by id (IAM)
-  auth: group Owner read/update · Lambda via resource access
+ContactRequest { id, name, email, phone?, message, status: new|read|archived, submittedAt }
+  GSI byStatus: status + submittedAt
+  Visitors submit through a submitContact Lambda mutation (phase 4): validates input, drops honeypot
+  hits, forces status = new. Owner: model CRUD + listContactRequestsByStatus.
+
+SiteSettings { id: "SITE", emailAlertsEnabled, alertEmail }   (phase 7)
+  Owner get/update; alert Lambda reads by id.
 ```
+
+## Calling the API from the frontend
+- Default auth mode is `userPool` (owner). Public calls (`publicFeed`, `react`, `myReactions`, `submitContact`) must pass `authMode: "identityPool"`, so visitors and the signed-in owner alike are identified by their identity id.
 
 ## Build phases (one feature branch + PR into dev each)
 0. Setup: Vite scaffold, strict TS, Vitest, scripts, this file.
-1. Layout shell: nature theme, 3-column responsive grid, branding placeholders, feed with fake posts, reaction bar (in-memory state).
-2. Backend: Amplify auth/data/storage, PostReaction model + react/myReactions Lambda; sandbox deploy after approval.
-3. Live feed: infinite scroll (IntersectionObserver sentinel), loading/empty/end states, gallery of up to 4 images, live reactions with optimistic updates (reuse `applyReaction`, roll back on error).
-4. Contact modal: `<dialog>`, validation, honeypot, guest create, success state.
-5. Owner tools: login, create/edit/delete posts, draft/publish, image upload with client-side resize (max 4).
+1. Layout shell: nature theme, 3-column responsive grid, branding placeholders, feed with fake posts, reaction bar and tag selector/chips (in-memory state).
+2. Backend: Amplify auth (Owner group, no self sign-up), storage, data models, publicFeed resolver, reactions Lambda; sandbox deploy after approval.
+3. Live feed: infinite scroll (IntersectionObserver sentinel), loading/empty/end states, gallery of up to 4 images, live reactions with optimistic updates (reuse `applyReaction`, roll back on error), tag selector driving `publicFeed(tagId)` (selected tag in the URL so filtered views can be shared).
+4. Contact modal: `<dialog>`, validation, honeypot, submitContact Lambda, success state.
+5. Owner tools: login, create/edit/delete posts (deleting also removes its reactions and images), draft/publish, image upload with client-side resize (max 4), pick tags on a post, create/rename/delete tags (deleting strips the id from posts).
 6. Owner inbox: list contact requests, mark read/archived, "new" badge. Reaction totals per post in the admin post list.
 7. Email alerts: SiteSettings toggle + alert email in admin; stream-triggered Lambda sends via SES.
 
 ## Gotchas
-- TypeScript is 7.x (from the Vite template).
+- TypeScript is pinned to 5.x: `create-amplify` downgraded it from the Vite template's 7.x because Amplify's tooling needs 5.x.
+- `npm run typecheck` checks both the app (`tsc -b`) and the backend (`tsc -p amplify`).
+- The reactions Lambda imports emote ids from `src/config/business.ts`, so the config is the single source of truth. Keep that file free of browser-only imports.
+- Backend tests that need Node APIs start with `// @vitest-environment node`.
+- Custom JS resolvers (`a.handler.custom`) can't use identity pool auth (`allow.guest()`), so public custom operations are Lambdas (`a.handler.function`).
+- Amplify Gen 2 Lambda resolvers receive `fieldName` at the top level of the event, not under `info` like raw AppSync events.
+- Lambdas return AWSJSON fields as plain objects. Returning `JSON.stringify(...)` gets double-encoded. Clients receive a JSON string either way and must `JSON.parse` it.
+- A field-level auth rule without `delete` blocks deleting the whole record. Read-only fields the Owner must still be able to delete with (e.g. `reactionCounts`) need `to(['read', 'delete'])`.
+- New posts have `reactionCounts: null` until their first reaction; treat it as `{}`.
+- `.env.local` (gitignored) holds `OWNER_EMAIL` / `OWNER_PASSWORD` for the sandbox test owner. Never commit it or print it.
+- The `nee` SSO role can deploy (via the CDK bootstrap roles) but can't read or write data directly: no DynamoDB, AppSync list, CloudFormation resource, or Cognito admin access. Find the API id in the root stack outputs (`aws cloudformation describe-stacks`, `awsAppsyncApiId`). Tables are named `<Model>-<apiId>-NONE`. Test data has to go through the API.
 - React StrictMode double-runs effects; guard effects that create records.
 - Run Vitest from `C:\...` (uppercase drive). A lowercase `c:\` cwd loads Vitest twice and every suite fails with "Cannot read properties of undefined (reading 'config')".
 - Vitest globals are off, so `src/test/setup.ts` calls Testing Library's `cleanup()` after each test.
