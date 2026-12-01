@@ -66,6 +66,10 @@ SiteSettings { id: "SITE", emailAlertsEnabled, alertEmail }   (phase 7)
 - Backend tests that need Node APIs start with `// @vitest-environment node`.
 - Custom JS resolvers (`a.handler.custom`) can't use identity pool auth (`allow.guest()`), so public custom operations are Lambdas (`a.handler.function`).
 - Amplify Gen 2 Lambda resolvers receive `fieldName` at the top level of the event, not under `info` like raw AppSync events.
+- Lambdas return AWSJSON fields as plain objects. Returning `JSON.stringify(...)` gets double-encoded. Clients receive a JSON string either way and must `JSON.parse` it.
+- A field-level auth rule without `delete` blocks deleting the whole record. Read-only fields the Owner must still be able to delete with (e.g. `reactionCounts`) need `to(['read', 'delete'])`.
+- New posts have `reactionCounts: null` until their first reaction; treat it as `{}`.
+- `.env.local` (gitignored) holds `OWNER_EMAIL` / `OWNER_PASSWORD` for the sandbox test owner. Never commit it or print it.
 - The `nee` SSO role can deploy (via the CDK bootstrap roles) but can't read or write data directly: no DynamoDB, AppSync list, CloudFormation resource, or Cognito admin access. Find the API id in the root stack outputs (`aws cloudformation describe-stacks`, `awsAppsyncApiId`). Tables are named `<Model>-<apiId>-NONE`. Test data has to go through the API.
 - React StrictMode double-runs effects; guard effects that create records.
 - Run Vitest from `C:\...` (uppercase drive). A lowercase `c:\` cwd loads Vitest twice and every suite fails with "Cannot read properties of undefined (reading 'config')".
