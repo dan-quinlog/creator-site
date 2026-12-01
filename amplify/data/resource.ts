@@ -6,13 +6,22 @@ import { reactions } from '../functions/reactions/resource'
  * Access patterns
  * ---------------
  * Post
- *  1. Public: list published posts newest first, paged      -> publicFeed (Lambda querying GSI byStatus,
- *     status = published, publishedAt DESC). Returns PublicPost only, so drafts and internal fields
- *     never reach visitors. (A Lambda, because custom JS resolvers can't use identity pool auth.)
+ *  1. Public: list published posts newest first, paged,     -> publicFeed (Lambda querying GSI byStatus,
+ *     optionally only those with one tag                        status = published, publishedAt DESC,
+ *                                                               FilterExpression contains(tagIds, :tagId)).
+ *     Returns PublicPost only, so drafts and internal fields never reach visitors. (A Lambda, because
+ *     custom JS resolvers can't use identity pool auth.) Filtering reads extra items, which is fine at
+ *     small-business scale (hundreds to a few thousand posts); past that, add a PostTag index table.
  *  2. Owner: list posts of one status newest first, paged     -> listPostsByStatus (GSI byStatus)
  *  3. Owner: get / create / update / delete by id             -> model CRUD (Owner group only)
  *  Owner sets publishedAt, which is the date shown on the post (lets them backdate past projects).
  *  reactionCounts is read-only to every client; only the reactions Lambda writes it.
+ *
+ * Tag
+ *  10. Public: list all tags (for the feed selector and post chips) -> model list (guest read)
+ *  11. Owner: create / rename / delete tags                      -> model CRUD (Owner group only)
+ *  Posts reference tags by id in Post.tagIds. Deleting a tag leaves stale ids on posts; the UI
+ *  ignores ids that aren't in the tag list (owner tools strip them on delete, phase 5).
  *
  * PostReaction (PK postId, SK visitorId = Cognito identity id)
  *  4. Visitor: set / switch / remove my reaction              -> react mutation (Lambda: one
@@ -39,6 +48,8 @@ const schema = a.schema({
       images: a.string().required().array(),
       status: a.ref('PostStatus').required(),
       publishedAt: a.datetime().required(),
+      /** Ids of Tag records. */
+      tagIds: a.id().required().array(),
       /**
        * Emote id -> count. Written only by the reactions Lambda. Owner gets read + delete:
        * a field without delete would block deleting the whole post.
@@ -49,6 +60,16 @@ const schema = a.schema({
       index('status').sortKeys(['publishedAt']).name('byStatus').queryField('listPostsByStatus'),
     ])
     .authorization((allow) => [allow.group('Owner')]),
+
+  Tag: a
+    .model({
+      name: a.string().required(),
+    })
+    .authorization((allow) => [
+      allow.guest().to(['read']),
+      allow.authenticated('identityPool').to(['read']),
+      allow.group('Owner'),
+    ]),
 
   PostReaction: a
     .model({
@@ -83,6 +104,7 @@ const schema = a.schema({
     body: a.string().required(),
     images: a.string().required().array(),
     publishedAt: a.datetime().required(),
+    tagIds: a.id().required().array(),
     reactionCounts: a.json(),
   }),
 
@@ -93,7 +115,7 @@ const schema = a.schema({
 
   publicFeed: a
     .query()
-    .arguments({ limit: a.integer(), nextToken: a.string() })
+    .arguments({ limit: a.integer(), nextToken: a.string(), tagId: a.id() })
     .returns(a.ref('PublicPostPage'))
     .authorization((allow) => [allow.guest(), allow.authenticated('identityPool')])
     .handler(a.handler.function(publicFeed)),

@@ -6,14 +6,15 @@ import { type FeedKey, type FeedQuery, getFeed } from './feed'
 const doc = DynamoDBDocumentClient.from(new DynamoDBClient({}))
 const tableName = process.env.POST_TABLE_NAME!
 
-const queryPublished: FeedQuery = async (limit, startKey) => {
+const queryPublished: FeedQuery = async (limit, startKey, tagId) => {
   const result = await doc.send(
     new QueryCommand({
       TableName: tableName,
       IndexName: 'byStatus',
       KeyConditionExpression: '#status = :published',
+      ...(tagId ? { FilterExpression: 'contains(tagIds, :tagId)' } : {}),
       ExpressionAttributeNames: { '#status': 'status' },
-      ExpressionAttributeValues: { ':published': 'published' },
+      ExpressionAttributeValues: { ':published': 'published', ...(tagId ? { ':tagId': tagId } : {}) },
       ScanIndexForward: false,
       Limit: limit,
       ExclusiveStartKey: startKey,
@@ -25,7 +26,7 @@ const queryPublished: FeedQuery = async (limit, startKey) => {
   }
 }
 
-type Args = { limit?: number | null; nextToken?: string | null }
+type Args = { limit?: number | null; nextToken?: string | null; tagId?: string | null }
 
 // AWSJSON fields (reactionCounts) are returned as plain objects; AppSync serializes them.
 export const handler = async (event: AppSyncResolverEvent<Args>) => getFeed(queryPublished, event.arguments)
