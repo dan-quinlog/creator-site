@@ -1,0 +1,67 @@
+.banner {
+  position: relative;
+  max-width: 1280px;
+  margin: 0 auto;
+}
+
+.banner__image {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 1;
+  min-height: 140px;
+  max-height: 320px;
+  object-fit: cover;
+}
+
+.banner__title {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 1.5rem 1.25rem 1rem;
+  background: linear-gradient(to top, rgb(38 48 42 / 0.75), transparent);
+  color: #fff;
+}
+
+.banner__title h1 {
+  margin: 0;
+  color: #fff;
+  font-size: clamp(1.5rem, 3vw, 2.25rem);
+}
+
+.banner__title p {
+  margin: 0.25rem 0 0;
+  opacity: 0.9;
+}
+
+@media (min-width: 1280px) {
+  .banner {
+    padding-top: 1rem;
+  }
+
+  .banner__image {
+    border-radius: var(--radius);
+  }
+
+  .banner__title {
+    border-radius: 0 0 var(--radius) var(--radius);
+  }
+}
+
+/* Shared placeholder look for every empty image slot. */
+.image-slot--empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  background: repeating-linear-gradient(45deg, var(--sage), var(--sage) 12px, #d4dfc6 12px, #d4dfc6 24px);
+  color: var(--forest);
+  font-weight: 600;
+  text-align: center;
+}
+
+.image-slot--empty small {
+  font-weight: 400;
+  color: var(--muted);
+}
