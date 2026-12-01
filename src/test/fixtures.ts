@@ -1,4 +1,4 @@
-import type { BusinessConfig } from '../config/business'
+import type { BusinessConfig, ReactionEmote } from '../config/business'
 import type { Post } from '../types/post'
 
 export const testBusiness: BusinessConfig = {
@@ -11,6 +11,7 @@ export const testBusiness: BusinessConfig = {
   hours: [{ days: 'Mon – Fri', time: '8 – 5' }],
   socials: [{ label: 'Instagram', url: 'https://instagram.test/fern' }],
   images: {},
+  reactions: [],
   cta: { heading: 'Start your project', text: 'Get in touch.', buttonLabel: 'Contact us' },
 }
 
@@ -21,6 +22,13 @@ export function makePost(overrides: Partial<Post> = {}): Post {
     body: 'A path.',
     images: [],
     publishedAt: '2026-11-18T15:00:00Z',
+    reactionCounts: {},
     ...overrides,
   }
 }
+
+export const testEmotes: ReactionEmote[] = [
+  { id: 'love', label: 'Love it', emoji: '💚' },
+  { id: 'wow', label: 'Wow', emoji: '😮' },
+  { id: 'fern', label: 'Fern', emoji: '🌿', image: '/emotes/fern.svg' },
+]
