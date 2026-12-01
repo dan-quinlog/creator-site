@@ -64,6 +64,9 @@ SiteSettings { id: "SITE", emailAlertsEnabled, alertEmail }   (phase 7)
 - `npm run typecheck` checks both the app (`tsc -b`) and the backend (`tsc -p amplify`).
 - The reactions Lambda imports emote ids from `src/config/business.ts`, so the config is the single source of truth. Keep that file free of browser-only imports.
 - Backend tests that need Node APIs start with `// @vitest-environment node`.
+- Custom JS resolvers (`a.handler.custom`) can't use identity pool auth (`allow.guest()`), so public custom operations are Lambdas (`a.handler.function`).
+- Amplify Gen 2 Lambda resolvers receive `fieldName` at the top level of the event, not under `info` like raw AppSync events.
+- The `nee` SSO role can deploy (via the CDK bootstrap roles) but can't read or write data directly: no DynamoDB, AppSync list, CloudFormation resource, or Cognito admin access. Find the API id in the root stack outputs (`aws cloudformation describe-stacks`, `awsAppsyncApiId`). Tables are named `<Model>-<apiId>-NONE`. Test data has to go through the API.
 - React StrictMode double-runs effects; guard effects that create records.
 - Run Vitest from `C:\...` (uppercase drive). A lowercase `c:\` cwd loads Vitest twice and every suite fails with "Cannot read properties of undefined (reading 'config')".
 - Vitest globals are off, so `src/test/setup.ts` calls Testing Library's `cleanup()` after each test.
