@@ -37,7 +37,7 @@ Post { id, title, body, images: string[] (max 4 S3 keys), status: draft|publishe
 Tag { id, name }
   Owner-created labels: project types ("Welding"), projects ("A-Frame Automation"), series
   ("Billy's Corner"). Guests can list them; Owner CRUD. Posts reference tags by id; ids of deleted
-  tags are ignored by the UI (owner tools strip them on delete, phase 5).
+  tags are ignored by the UI (owner tools strip them on delete, phase 3).
   Owner: model CRUD + listPostsByStatus. reactionCounts is read-only to clients.
 
 PostReaction { postId (PK), visitorId (SK, Cognito identity id), emote }
@@ -46,7 +46,7 @@ PostReaction { postId (PK), visitorId (SK, Cognito identity id), emote }
 
 ContactRequest { id, name, email, phone?, message, status: new|read|archived, submittedAt }
   GSI byStatus: status + submittedAt
-  Visitors submit through a submitContact Lambda mutation (phase 4): validates input, drops honeypot
+  Visitors submit through a submitContact Lambda mutation (phase 5): validates input, drops honeypot
   hits, forces status = new. Owner: model CRUD + listContactRequestsByStatus.
 
 SiteSettings { id: "SITE", emailAlertsEnabled, alertEmail }   (phase 7)
@@ -57,12 +57,12 @@ SiteSettings { id: "SITE", emailAlertsEnabled, alertEmail }   (phase 7)
 - Default auth mode is `userPool` (owner). Public calls (`publicFeed`, `react`, `myReactions`, `submitContact`) must pass `authMode: "identityPool"`, so visitors and the signed-in owner alike are identified by their identity id.
 
 ## Build phases (one feature branch + PR into dev each)
-0. Setup: Vite scaffold, strict TS, Vitest, scripts, this file.
-1. Layout shell: nature theme, 3-column responsive grid, branding placeholders, feed with fake posts, reaction bar and tag selector/chips (in-memory state).
-2. Backend: Amplify auth (Owner group, no self sign-up), storage, data models, publicFeed resolver, reactions Lambda; sandbox deploy after approval.
-3. Live feed: infinite scroll (IntersectionObserver sentinel), loading/empty/end states, gallery of up to 4 images, live reactions with optimistic updates (reuse `applyReaction`, roll back on error), tag selector driving `publicFeed(tagId)` (selected tag in the URL so filtered views can be shared).
-4. Contact modal: `<dialog>`, validation, honeypot, submitContact Lambda, success state.
-5. Owner tools: login, create/edit/delete posts (deleting also removes its reactions and images), draft/publish, image upload with client-side resize (max 4), pick tags on a post, create/rename/delete tags (deleting strips the id from posts).
+Done: 0 setup · 1 layout shell (theme, grid, placeholders, reactions + tag UI on sample data) · 2 backend (auth, storage, data, publicFeed + reactions Lambdas, tags).
+
+Remaining, in order (owner tools moved ahead of the live feed so real content exists to display):
+3. Owner tools: `/admin` route, sign-in (Owner group only), post list by status, create/edit/delete posts (delete also removes its reactions and images), draft/publish, display date, up to 4 images with client-side resize, pick tags on a post, create/rename/delete tags (delete strips the id from posts).
+4. Live feed: infinite scroll (IntersectionObserver sentinel), loading/empty/end states, signed image URLs, live reactions with optimistic updates (reuse `applyReaction`, roll back on error), tag selector driving `publicFeed(tagId)` with the selected tag in the URL.
+5. Contact modal: `<dialog>`, validation, honeypot, submitContact Lambda, success state.
 6. Owner inbox: list contact requests, mark read/archived, "new" badge. Reaction totals per post in the admin post list.
 7. Email alerts: SiteSettings toggle + alert email in admin; stream-triggered Lambda sends via SES.
 

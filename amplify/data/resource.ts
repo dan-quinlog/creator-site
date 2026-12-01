@@ -21,17 +21,19 @@ import { reactions } from '../functions/reactions/resource'
  *  10. Public: list all tags (for the feed selector and post chips) -> model list (guest read)
  *  11. Owner: create / rename / delete tags                      -> model CRUD (Owner group only)
  *  Posts reference tags by id in Post.tagIds. Deleting a tag leaves stale ids on posts; the UI
- *  ignores ids that aren't in the tag list (owner tools strip them on delete, phase 5).
+ *  ignores ids that aren't in the tag list (owner tools strip them on delete).
+ *  12. Owner deletes a tag: find posts carrying it            -> Post list, filter tagIds contains (scan;
+ *      fine at small-business scale), then update each
  *
  * PostReaction (PK postId, SK visitorId = Cognito identity id)
  *  4. Visitor: set / switch / remove my reaction              -> react mutation (Lambda: one
  *     TransactWriteItems updates the PostReaction and Post.reactionCounts together)
  *  5. Visitor: my reactions for the posts on screen           -> myReactions query (Lambda BatchGetItem)
- *  6. Owner deletes a post: delete its reactions              -> query by postId (phase 5)
- *  No direct client writes. Owner may read.
+ *  6. Owner deletes a post: delete its reactions              -> list by postId (partition) + delete
+ *  No visitor writes. Owner may read and delete (for post cleanup).
  *
  * ContactRequest
- *  7. Visitor: submit a request                               -> submitContact mutation (phase 4)
+ *  7. Visitor: submit a request                               -> submitContact mutation (phase 5)
  *  8. Owner: list by status newest first, paged               -> listContactRequestsByStatus (GSI byStatus,
  *     submittedAt DESC)
  *  9. Owner: update status / delete                           -> model CRUD (Owner group only)
@@ -78,7 +80,7 @@ const schema = a.schema({
       emote: a.string().required(),
     })
     .identifier(['postId', 'visitorId'])
-    .authorization((allow) => [allow.group('Owner').to(['read'])]),
+    .authorization((allow) => [allow.group('Owner').to(['read', 'delete'])]),
 
   ContactRequest: a
     .model({
