@@ -1,0 +1,18 @@
+/* Brand palette. Override these per business. */
+:root {
+  --forest: #2f4f3a;
+  --moss: #6b8f5e;
+  --moss-dark: #557549;
+  --sage: #c8d5b9;
+  --bark: #6b4f3a;
+  --sand: #f4efe4;
+  --stone: #fffdf8;
+  --sky: #7fa7b5;
+  --ink: #26302a;
+  --muted: #5d665f;
+
+  --radius: 12px;
+  --shadow: 0 1px 3px rgb(47 79 58 / 0.12), 0 4px 12px rgb(47 79 58 / 0.06);
+  --font-body: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-heading: Georgia, 'Times New Roman', serif;
+}
