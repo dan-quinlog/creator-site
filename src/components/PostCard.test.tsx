@@ -30,13 +30,13 @@ describe('PostCard', () => {
   it('reports reactions with the post id', async () => {
     const onReact = vi.fn()
     render(<PostCard post={makePost({ id: 'p9' })} emotes={testEmotes} myReaction={null} onReact={onReact} />)
-    await userEvent.click(screen.getByRole('button', { name: 'React' }))
+    await userEvent.hover(screen.getByRole('button', { name: /react to stone path/i }))
     await userEvent.click(screen.getByRole('button', { name: 'Love it' }))
     expect(onReact).toHaveBeenCalledWith('p9', 'love')
   })
 
   it('hides the reaction bar when no emotes are configured', () => {
     render(<PostCard post={makePost()} emotes={[]} myReaction={null} onReact={() => {}} />)
-    expect(screen.queryByRole('button', { name: 'React' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button')).not.toBeInTheDocument()
   })
 })

@@ -20,14 +20,15 @@ describe('Feed', () => {
   it("shows the visitor's reaction on each post", () => {
     render(
       <Feed
-        posts={[makePost({ id: 'a' }), makePost({ id: 'b' })]}
+        posts={[makePost({ id: 'a' }), makePost({ id: 'b', reactionCounts: { wow: 1 } })]}
         emotes={testEmotes}
         myReactions={{ b: 'wow' }}
         onReact={() => {}}
       />,
     )
-    expect(screen.getAllByRole('button', { name: 'React' })).toHaveLength(1)
-    expect(screen.getByRole('button', { name: 'Wow' })).toBeInTheDocument()
+    const [a, b] = screen.getAllByRole('button', { expanded: false })
+    expect(a).not.toHaveClass('is-active')
+    expect(b).toHaveClass('is-active')
   })
 
   it('shows an empty state when there are no posts', () => {

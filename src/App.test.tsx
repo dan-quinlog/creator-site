@@ -22,19 +22,20 @@ describe('App', () => {
     render(<App />)
     // First sample post starts with love 12, inspired 5, wow 3.
     const post = within(screen.getAllByRole('article')[0])
-    expect(post.getByText(/^20 reactions/)).toBeInTheDocument()
+    const counter = post.getByRole('button', { name: /reactions:/ })
+    expect(counter).toHaveAccessibleName('20 reactions: Love it 12, Inspired 5, Wow 3.')
 
-    await user.click(post.getByRole('button', { name: 'React' }))
+    await user.hover(counter)
     await user.click(post.getByRole('button', { name: 'Wow' }))
-    expect(post.getByText('21 reactions: Love it 12, Inspired 5, Wow 4')).toBeInTheDocument()
+    expect(counter).toHaveAccessibleName('21 reactions: Love it 12, Inspired 5, Wow 4. Your reaction: Wow.')
 
-    await user.click(post.getByRole('button', { name: 'Wow' }))
+    await user.hover(counter)
     await user.click(post.getByRole('button', { name: 'Love it' }))
-    expect(post.getByText('21 reactions: Love it 13, Inspired 5, Wow 3')).toBeInTheDocument()
+    expect(counter).toHaveAccessibleName('21 reactions: Love it 13, Inspired 5, Wow 3. Your reaction: Love it.')
 
-    await user.click(post.getByRole('button', { name: 'Love it' }))
+    await user.hover(counter)
     await user.click(post.getByRole('button', { name: 'Love it', pressed: true }))
-    expect(post.getByText('20 reactions: Love it 12, Inspired 5, Wow 3')).toBeInTheDocument()
+    expect(counter).toHaveAccessibleName('20 reactions: Love it 12, Inspired 5, Wow 3.')
   })
 
   it('shows placeholders for unconfigured branding images', () => {
