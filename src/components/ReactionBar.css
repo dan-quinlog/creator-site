@@ -1,9 +1,5 @@
 .reactions {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 0.6rem 1.25rem;
+  padding: 0.5rem 1rem;
   border-top: 1px solid var(--sage);
 }
 
@@ -17,19 +13,44 @@
   object-fit: contain;
 }
 
-.reactions__summary {
-  display: flex;
-  align-items: center;
-  gap: 0.35rem;
-  color: var(--muted);
-  font-size: 0.95rem;
+/* Inline so only the counter (and the open tray) count as the hover area, not the whole row. */
+.reactions__anchor {
+  position: relative;
+  display: inline-block;
 }
 
-.reactions__top {
+.reactions__counter {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.3rem 0.7rem 0.3rem 0.45rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+
+.reactions__counter:hover,
+.reactions__counter[aria-expanded='true'] {
+  border-color: var(--sage);
+  background: var(--sand);
+}
+
+.reactions__counter.is-active {
+  border-color: var(--moss);
+  background: #e6eedd;
+  color: var(--forest);
+  font-weight: 600;
+}
+
+.reactions__stack {
   display: inline-flex;
 }
 
-.reactions__top .emote {
+.reactions__stack .emote {
   margin-right: -0.35em;
   border-radius: 50%;
   background: var(--stone);
@@ -37,41 +58,20 @@
   font-size: 0.95rem;
 }
 
-.reactions__top .emote:last-child {
+.reactions__stack .emote:last-child {
   margin-right: 0.15em;
 }
 
-.reactions__picker {
-  position: relative;
-}
-
-.reactions__trigger {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
-  padding: 0.35rem 0.9rem;
-  border: 1px solid var(--sage);
-  border-radius: 999px;
-  background: transparent;
-  color: var(--forest);
-  font: inherit;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.reactions__trigger:hover {
-  background: var(--sand);
-}
-
-.reactions__trigger.is-active {
-  border-color: var(--moss);
-  background: #e6eedd;
+.reactions__stack.is-empty {
+  opacity: 0.55;
+  filter: grayscale(0.6);
 }
 
 .reactions__tray {
   position: absolute;
-  right: 0;
-  bottom: calc(100% + 0.4rem);
+  left: 0;
+  bottom: 100%;
+  margin-bottom: 0.3rem;
   z-index: 5;
   display: flex;
   gap: 0.15rem;
