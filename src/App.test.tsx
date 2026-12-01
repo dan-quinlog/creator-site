@@ -38,6 +38,28 @@ describe('App', () => {
     expect(counter).toHaveAccessibleName('20 reactions: Love it 12, Inspired 5, Wow 3.')
   })
 
+  it('filters by tag from the selector or a chip, newest first, and goes back to all', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+    const titles = () =>
+      within(screen.getByRole('main'))
+        .getAllByRole('heading', { level: 3 })
+        .map((h) => h.textContent)
+    const all = titles()
+    expect(all).toHaveLength(5)
+
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Show' }), 'Stonework')
+    expect(titles()).toEqual(['Creekside stone path', 'Hillside terrace and planting'])
+
+    const firstPost = within(screen.getAllByRole('article')[0])
+    await user.click(firstPost.getByRole('button', { name: 'Landscaping' }))
+    expect(screen.getByRole('combobox', { name: 'Show' })).toHaveDisplayValue('Landscaping')
+    expect(titles()).toEqual(['Backyard meadow restoration', 'Cedar garden beds', 'Creekside stone path'])
+
+    await user.click(screen.getByRole('button', { name: 'Show all' }))
+    expect(titles()).toEqual(all)
+  })
+
   it('shows placeholders for unconfigured branding images', () => {
     render(<App />)
     expect(screen.getByRole('img', { name: 'Banner image placeholder' })).toBeInTheDocument()
