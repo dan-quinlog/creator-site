@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2400" height="1600" viewBox="0 0 2400 1600">
+<rect width="2400" height="1600" fill="#c8d5b9"/>
+<circle cx="1872" cy="352" r="128" fill="#fff8e1"/>
+<path d="M0 992 Q 600 672 1200 927.9999999999999 T 2400 800 V 1600 H 0 Z" fill="#557549"/>
+<path d="M0 1280 Q 840 1056 1560 1248 T 2400 1184 V 1600 H 0 Z" fill="#2f4f3a"/>
+<text x="1200" y="1472" font-family="sans-serif" font-size="80" fill="#fff" text-anchor="middle">forest · 2400×1600</text>
+</svg>
