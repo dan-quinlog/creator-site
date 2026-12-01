@@ -1,3 +1,15 @@
+/** A reaction visitors can leave on a post. */
+export interface ReactionEmote {
+  /** Stable id stored with reactions. Never rename one that is in use. */
+  id: string
+  /** Accessible name and tooltip, e.g. "Love it". */
+  label: string
+  /** Fallback glyph, used when no image is set. */
+  emoji: string
+  /** Optional custom artwork (square, e.g. 64x64 SVG or PNG). Replaces the emoji. */
+  image?: string
+}
+
 /**
  * Everything that is personalized per business lives here.
  * Leave an image undefined to show a labeled placeholder.
@@ -19,6 +31,8 @@ export interface BusinessConfig {
     /** Right column call-to-action image (about 4:3, e.g. 600x450). */
     cta?: string
   }
+  /** Reaction emotes shown on every post, in display order. */
+  reactions: ReactionEmote[]
   cta: {
     heading: string
     text: string
@@ -44,6 +58,13 @@ export const business: BusinessConfig = {
     { label: 'Instagram', url: '#' },
   ],
   images: {},
+  reactions: [
+    { id: 'love', label: 'Love it', emoji: '💚' },
+    { id: 'inspired', label: 'Inspired', emoji: '🌱' },
+    { id: 'wow', label: 'Wow', emoji: '😮' },
+    { id: 'want', label: 'Want one', emoji: '🙋' },
+    { id: 'nicework', label: 'Nice work', emoji: '👏' },
+  ],
   cta: {
     heading: 'Start your project',
     text: 'Tell us what you have in mind and we will get back to you within one business day.',

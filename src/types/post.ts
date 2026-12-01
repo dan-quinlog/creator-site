@@ -7,6 +7,8 @@ export interface Post {
   images: string[]
   /** ISO 8601 timestamp. */
   publishedAt: string
+  /** Reaction totals keyed by emote id. Missing ids mean zero. */
+  reactionCounts: Record<string, number>
 }
 
 export const MAX_POST_IMAGES = 4
