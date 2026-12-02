@@ -20,10 +20,12 @@ interface PostCardProps {
 
 export function PostCard({ post, tags, selectedTagId, onSelectTag, emotes, myReaction, onReact }: PostCardProps) {
   const headingId = `post-${post.id}-title`
-  return (
-    <article className="post card" aria-labelledby={headingId}>
+
+  // Title, date, description, and tags: shown on the card and beside the photo viewer.
+  const details = (idForHeading: string, Heading: 'h2' | 'h3') => (
+    <>
       <div className="post__header">
-        <h3 id={headingId}>{post.title}</h3>
+        <Heading id={idForHeading}>{post.title}</Heading>
         <time dateTime={post.publishedAt}>{dateFormat.format(new Date(post.publishedAt))}</time>
       </div>
       <p className="post__body">{post.body}</p>
@@ -44,16 +46,34 @@ export function PostCard({ post, tags, selectedTagId, onSelectTag, emotes, myRea
           ))}
         </ul>
       )}
-      <ImageGallery images={post.images} title={post.title} />
-      {emotes.length > 0 && (
-        <ReactionBar
-          emotes={emotes}
-          counts={post.reactionCounts}
-          myReaction={myReaction}
-          onReact={(emoteId) => onReact(post.id, emoteId)}
-          postTitle={post.title}
-        />
-      )}
+    </>
+  )
+
+  const reactions =
+    emotes.length > 0 ? (
+      <ReactionBar
+        emotes={emotes}
+        counts={post.reactionCounts}
+        myReaction={myReaction}
+        onReact={(emoteId) => onReact(post.id, emoteId)}
+        postTitle={post.title}
+      />
+    ) : null
+
+  return (
+    <article className="post card" aria-labelledby={headingId}>
+      {details(headingId, 'h3')}
+      <ImageGallery
+        images={post.images}
+        title={post.title}
+        details={
+          <>
+            {details(`${headingId}-viewer`, 'h2')}
+            {reactions}
+          </>
+        }
+      />
+      {reactions}
     </article>
   )
 }

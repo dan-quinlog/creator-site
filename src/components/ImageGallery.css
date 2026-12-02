@@ -6,9 +6,10 @@
   background: var(--sage);
 }
 
-/* Each photo is a button that opens the lightbox. minmax(0, …) tracks stop large intrinsic
-   image sizes from stretching the grid. */
+/* Each photo is a button that opens the photo viewer. The image is absolutely positioned so its
+   natural size never feeds into the layout: the frames come only from the grid and aspect-ratio. */
 .gallery__item {
+  position: relative;
   display: block;
   min-width: 0;
   min-height: 0;
@@ -20,9 +21,12 @@
 }
 
 .gallery__item img {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
   height: 100%;
+  max-width: none;
   object-fit: cover;
   transition: transform 200ms ease-out;
 }

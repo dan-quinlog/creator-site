@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import type { Post, Tag } from '../types/post'
@@ -57,6 +57,24 @@ describe('PostCard', () => {
     const { onReact } = renderCard(makePost({ id: 'p9' }))
     await userEvent.hover(screen.getByRole('button', { name: /react to stone path/i }))
     await userEvent.click(screen.getByRole('button', { name: 'Love it' }))
+    expect(onReact).toHaveBeenCalledWith('p9', 'love')
+  })
+
+  it('opens photos in a viewer that shows the post and its reactions', async () => {
+    const { onReact } = renderCard(
+      makePost({ id: 'p9', title: 'Cedar beds', body: 'Raised beds.', images: ['/a.jpg', '/b.jpg'] }),
+      { tags: testTags.slice(0, 1) },
+    )
+    const user = userEvent.setup()
+    await user.click(screen.getByRole('button', { name: 'View photo 2 of 2' }))
+
+    const viewer = within(screen.getByRole('dialog', { name: 'Cedar beds, photo 2 of 2' }))
+    expect(viewer.getByRole('heading', { level: 2, name: 'Cedar beds' })).toBeInTheDocument()
+    expect(viewer.getByText('Raised beds.')).toBeInTheDocument()
+    expect(viewer.getByRole('button', { name: 'Welding' })).toBeInTheDocument()
+
+    await user.hover(viewer.getByRole('button', { name: /react to cedar beds/i }))
+    await user.click(viewer.getByRole('button', { name: 'Love it' }))
     expect(onReact).toHaveBeenCalledWith('p9', 'love')
   })
 
