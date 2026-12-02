@@ -12,7 +12,12 @@ export const testBusiness: BusinessConfig = {
   socials: [{ label: 'Instagram', url: 'https://instagram.test/fern' }],
   images: {},
   reactions: [],
-  cta: { heading: 'Start your project', text: 'Get in touch.', buttonLabel: 'Contact us' },
+  cta: {
+    heading: 'Start your project',
+    text: 'Get in touch.',
+    buttonLabel: 'Contact us',
+    successText: 'We will reply soon.',
+  },
 }
 
 export function makePost(overrides: Partial<Post> = {}): Post {

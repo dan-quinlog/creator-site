@@ -1,3 +1,4 @@
+import type { ContactInput } from '../lib/contact'
 import type { ReactionCounts } from '../lib/reactions'
 import type { Post, Tag } from '../types/post'
 
@@ -15,4 +16,6 @@ export interface PublicApi {
   react(postId: string, emote: string | null): Promise<ReactionCounts>
   /** The visitor's reaction per post id, for posts they've reacted to. */
   myReactions(postIds: string[]): Promise<Record<string, string>>
+  /** Sends a contact request. `website` is the honeypot field (empty for real visitors). */
+  submitContact(input: ContactInput & { website?: string }): Promise<void>
 }
