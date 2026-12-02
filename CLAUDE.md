@@ -59,11 +59,19 @@ SiteSettings { id: "SITE", emailAlertsEnabled, alertEmail }   (phase 7)
 - Images: `prepareImage` resizes in the browser (≤1600px, WebP or JPEG) before `uploadData` to `posts/<uuid>.<ext>`. The editor deletes photos uploaded during an abandoned edit, and deletes removed originals only after the post saves.
 - Hosting needs an SPA rewrite (`/<*>` → `/index.html`, 200) so `/admin` works on refresh.
 
+## Public feed
+- `Root` creates `createAmplifyPublicApi()` once and passes it to `App` as a `PublicApi` prop (tests use `src/test/fakePublicApi.ts`).
+- `useFeed` (reducer) loads pages when its status is `loading`; `LoadMore` requests the next page via an IntersectionObserver sentinel (800px early) with a button fallback.
+- `LiveFeed` is rendered with `key={tagId}` so each tag gets a fresh feed. No cross-tag stale responses to guard against.
+- The selected tag lives in the URL (`?tag=<id>`). A link to a deleted tag shows everything and cleans up the URL.
+- Reactions are optimistic: local counts update at once, the server's counts replace them, and a failure rolls back with a notice. Only the latest request per post may apply.
+- Image keys become signed URLs (1 hour) when a page loads.
+
 ## Calling the API from the frontend
 - Default auth mode is `userPool` (owner). Public calls (`publicFeed`, `react`, `myReactions`, `submitContact`) must pass `authMode: "identityPool"`, so visitors and the signed-in owner alike are identified by their identity id.
 
 ## Build phases (one feature branch + PR into dev each)
-Done: 0 setup · 1 layout shell (theme, grid, placeholders, reactions + tag UI on sample data) · 2 backend (auth, storage, data, publicFeed + reactions Lambdas, tags).
+Done: 0 setup · 1 layout shell (theme, grid, placeholders, reactions + tag UI on sample data) · 2 backend (auth, storage, data, publicFeed + reactions Lambdas, tags) · 3 owner tools · 4 live feed.
 
 Remaining, in order (owner tools moved ahead of the live feed so real content exists to display):
 3. Owner tools: `/admin` route, sign-in (Owner group only), post list by status, create/edit/delete posts (delete also removes its reactions and images), draft/publish, display date, up to 4 images with client-side resize, pick tags on a post, create/rename/delete tags (delete strips the id from posts).

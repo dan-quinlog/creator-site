@@ -68,3 +68,39 @@
     display: none;
   }
 }
+
+.load-more {
+  display: grid;
+  justify-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0 1rem;
+}
+
+.load-more__status {
+  margin: 0;
+  color: var(--muted);
+  text-align: center;
+}
+
+.load-more__button {
+  padding: 0.5rem 1.1rem;
+  border: 1px solid var(--sage);
+  border-radius: 999px;
+  background: var(--stone);
+  color: var(--forest);
+  font: inherit;
+  cursor: pointer;
+}
+
+.load-more__button:hover {
+  background: #eef3e8;
+}
+
+.feed__notice {
+  margin: 0;
+  padding: 0.6rem 1rem;
+  border-left: 4px solid #a3412f;
+  border-radius: 8px;
+  background: #f8e9e4;
+  color: #7a2e20;
+}

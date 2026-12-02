@@ -6,14 +6,37 @@
   background: var(--sage);
 }
 
-/* minmax(0, …) stops large intrinsic image sizes from stretching the tracks. */
-.gallery img {
+/* Each photo is a button that opens the photo viewer. The image is absolutely positioned so its
+   natural size never feeds into the layout: the frames come only from the grid and aspect-ratio. */
+.gallery__item {
+  position: relative;
+  display: block;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: zoom-in;
+  overflow: hidden;
+}
+
+.gallery__item img {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
   height: 100%;
-  min-width: 0;
-  min-height: 0;
+  max-width: none;
   object-fit: cover;
+  transition: transform 200ms ease-out;
+}
+
+.gallery__item:hover img {
+  transform: scale(1.02);
+}
+
+.gallery__item:focus-visible {
+  outline-offset: -3px;
 }
 
 .gallery--1 {
@@ -34,7 +57,7 @@
   aspect-ratio: 3 / 2;
 }
 
-.gallery--3 img:first-child {
+.gallery--3 .gallery__item:first-child {
   grid-row: span 2;
 }
 
@@ -42,4 +65,10 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   grid-template-rows: repeat(2, minmax(0, 1fr));
   aspect-ratio: 4 / 3;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gallery__item img {
+    transition: none;
+  }
 }
