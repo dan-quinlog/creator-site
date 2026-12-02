@@ -1,38 +1,51 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { useSearchParams } from 'react-router'
 import { Banner } from './components/Banner'
 import { BusinessInfo } from './components/BusinessInfo'
 import { ContactCta, ContactFab } from './components/ContactCta'
-import { Feed } from './components/Feed'
 import { Layout } from './components/Layout'
 import { business } from './config/business'
-import { samplePosts, sampleTags } from './data/samplePosts'
-import { applyReaction } from './lib/reactions'
-import { filterByTag } from './lib/tags'
+import { LiveFeed } from './feed/LiveFeed'
+import type { PublicApi } from './feed/publicApi'
+import type { Tag } from './types/post'
 
-function App() {
-  // Sample data held in memory. Phase 3 swaps this for the live API (publicFeed with tagId).
-  const [posts, setPosts] = useState(samplePosts)
-  const [myReactions, setMyReactions] = useState<Record<string, string | null>>({})
-  const [selectedTagId, setSelectedTagId] = useState<string | null>(null)
+/** `?tag=<id>` holds the selected tag, so filtered views can be bookmarked and shared. */
+const TAG_PARAM = 'tag'
+
+function App({ api }: { api: PublicApi }) {
+  const [searchParams, setSearchParams] = useSearchParams()
+  const requestedTagId = searchParams.get(TAG_PARAM)
+  /** null until loaded (or if loading fails). */
+  const [tags, setTags] = useState<Tag[] | null>(null)
   const feedRef = useRef<HTMLElement>(null)
 
-  const react = (postId: string, emoteId: string | null) => {
-    const previous = myReactions[postId] ?? null
-    setMyReactions((m) => ({ ...m, [postId]: emoteId }))
-    setPosts((ps) =>
-      ps.map((p) =>
-        p.id === postId ? { ...p, reactionCounts: applyReaction(p.reactionCounts, previous, emoteId) } : p,
-      ),
+  useEffect(() => {
+    let cancelled = false
+    api.listTags().then(
+      (loaded) => {
+        if (!cancelled) setTags(loaded)
+      },
+      () => {},
     )
-  }
+    return () => {
+      cancelled = true
+    }
+  }, [api])
 
-  const selectTag = (tagId: string | null) => {
-    setSelectedTagId(tagId)
+  // A shared link to a tag that has since been deleted shows everything, and the URL is cleaned up.
+  const staleTag = requestedTagId !== null && tags !== null && !tags.some((t) => t.id === requestedTagId)
+  const tagId = staleTag ? null : requestedTagId
+  useEffect(() => {
+    if (staleTag) setSearchParams({}, { replace: true })
+  }, [staleTag, setSearchParams])
+
+  const selectTag = (id: string | null) => {
+    setSearchParams(id ? { [TAG_PARAM]: id } : {})
     // Clicking a chip deep in the feed should land the visitor at the top of the filtered list.
     feedRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'start' })
   }
 
-  // The contact modal is built in phase 4; until then the buttons are inert.
+  // The contact modal is built in phase 5; until then the buttons are inert.
   const openContact = () => {}
 
   return (
@@ -41,15 +54,14 @@ function App() {
         banner={<Banner business={business} />}
         left={<BusinessInfo business={business} />}
         center={
-          <Feed
+          <LiveFeed
+            key={tagId ?? 'all'}
             ref={feedRef}
-            posts={filterByTag(posts, selectedTagId)}
-            tags={sampleTags}
-            selectedTagId={selectedTagId}
-            onSelectTag={selectTag}
+            api={api}
+            tagId={tagId}
+            tags={tags ?? []}
             emotes={business.reactions}
-            myReactions={myReactions}
-            onReact={react}
+            onSelectTag={selectTag}
           />
         }
         right={<ContactCta business={business} onContact={openContact} />}

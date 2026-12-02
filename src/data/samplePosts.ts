@@ -11,7 +11,7 @@ export const sampleTags: Tag[] = [
   { id: 't-news', name: 'Shop News' },
 ]
 
-/** Placeholder feed content until the live backend lands (phase 3). */
+/** Sample posts for tests and local experiments. The site itself reads the live feed. */
 export const samplePosts: Post[] = [
   {
     id: 'p1',
