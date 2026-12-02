@@ -1,6 +1,7 @@
 import { type ClientSchema, a, defineData } from '@aws-amplify/backend'
 import { publicFeed } from '../functions/publicFeed/resource'
 import { reactions } from '../functions/reactions/resource'
+import { submitContact } from '../functions/submitContact/resource'
 
 /*
  * Access patterns
@@ -33,7 +34,8 @@ import { reactions } from '../functions/reactions/resource'
  *  No visitor writes. Owner may read and delete (for post cleanup).
  *
  * ContactRequest
- *  7. Visitor: submit a request                               -> submitContact mutation (phase 5)
+ *  7. Visitor: submit a request                               -> submitContact mutation (Lambda: validates
+ *     with src/lib/contact.ts, drops honeypot hits, forces status = new, PutItem only)
  *  8. Owner: list by status newest first, paged               -> listContactRequestsByStatus (GSI byStatus,
  *     submittedAt DESC)
  *  9. Owner: update status / delete                           -> model CRUD (Owner group only)
@@ -139,6 +141,24 @@ const schema = a.schema({
     .returns(a.ref('ReactResult'))
     .authorization((allow) => [allow.guest(), allow.authenticated('identityPool')])
     .handler(a.handler.function(reactions)),
+
+  SubmitContactResult: a.customType({
+    ok: a.boolean().required(),
+  }),
+
+  submitContact: a
+    .mutation()
+    .arguments({
+      name: a.string().required(),
+      email: a.string().required(),
+      phone: a.string(),
+      message: a.string().required(),
+      /** Honeypot: hidden from people; bots that fill it in are dropped. */
+      website: a.string(),
+    })
+    .returns(a.ref('SubmitContactResult'))
+    .authorization((allow) => [allow.guest(), allow.authenticated('identityPool')])
+    .handler(a.handler.function(submitContact)),
 
   myReactions: a
     .query()
