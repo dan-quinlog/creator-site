@@ -1,4 +1,6 @@
+import { useRef, useState } from 'react'
 import { MAX_POST_IMAGES } from '../types/post'
+import { Lightbox } from './Lightbox'
 import './ImageGallery.css'
 
 interface ImageGalleryProps {
@@ -8,24 +10,43 @@ interface ImageGalleryProps {
 }
 
 /**
- * Lays out 1–4 images in fixed aspect-ratio frames. Images are cropped with
- * object-fit, so any upload size or shape keeps the same footprint.
+ * Lays out 1–4 images in fixed aspect-ratio frames. Images are cropped with object-fit, so any
+ * upload size or shape keeps the same footprint. Clicking one opens it uncropped in a lightbox.
  */
 export function ImageGallery({ images, title }: ImageGalleryProps) {
+  const [openIndex, setOpenIndex] = useState<number | null>(null)
+  const triggers = useRef<(HTMLButtonElement | null)[]>([])
   const shown = images.slice(0, MAX_POST_IMAGES)
   if (shown.length === 0) return null
 
+  const close = () => {
+    const last = openIndex
+    setOpenIndex(null)
+    // Return focus to the photo now showing, so keyboard users keep their place.
+    if (last !== null) triggers.current[last]?.focus()
+  }
+
   return (
-    <div className={`gallery gallery--${shown.length}`} data-testid="gallery">
-      {shown.map((src, i) => (
-        <img
-          key={`${i}-${src}`}
-          src={src}
-          alt={`${title}, photo ${i + 1} of ${shown.length}`}
-          loading="lazy"
-          decoding="async"
-        />
-      ))}
-    </div>
+    <>
+      <div className={`gallery gallery--${shown.length}`} data-testid="gallery">
+        {shown.map((src, i) => (
+          <button
+            key={`${i}-${src}`}
+            ref={(el) => {
+              triggers.current[i] = el
+            }}
+            type="button"
+            className="gallery__item"
+            aria-label={`View photo ${i + 1} of ${shown.length} larger`}
+            onClick={() => setOpenIndex(i)}
+          >
+            <img src={src} alt={`${title}, photo ${i + 1} of ${shown.length}`} loading="lazy" decoding="async" />
+          </button>
+        ))}
+      </div>
+      {openIndex !== null && (
+        <Lightbox images={shown} title={title} index={openIndex} onIndexChange={setOpenIndex} onClose={close} />
+      )}
+    </>
   )
 }
