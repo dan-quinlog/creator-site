@@ -329,3 +329,100 @@
   gap: 0.75rem;
   margin-top: 1rem;
 }
+
+/* Inbox */
+.admin-count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.4rem;
+  height: 1.4rem;
+  margin-left: 0.4rem;
+  padding: 0 0.35rem;
+  border-radius: 999px;
+  background: #a3412f;
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.inbox__item {
+  border-top: 1px solid var(--sage);
+}
+
+.inbox__summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.15rem 1rem;
+  width: 100%;
+  padding: 0.75rem 0.25rem;
+  border: none;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.inbox__summary:hover {
+  background: #f6f8f2;
+}
+
+.inbox__from {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 600;
+}
+
+.inbox__item--new .inbox__from,
+.inbox__item--new .inbox__preview {
+  color: var(--forest);
+  font-weight: 700;
+}
+
+.inbox__badge {
+  padding: 0.05rem 0.45rem;
+  border-radius: 999px;
+  background: var(--moss);
+  color: #fff;
+  font-size: 0.75rem;
+}
+
+.inbox__date {
+  color: var(--muted);
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+
+.inbox__preview {
+  grid-column: 1 / -1;
+  overflow: hidden;
+  color: var(--muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.inbox__details {
+  padding: 0 0.25rem 1rem;
+}
+
+.inbox__contact {
+  margin: 0 0 0.5rem;
+}
+
+.inbox__message {
+  margin: 0 0 1rem;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.inbox__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+}
+
+.inbox__actions .button {
+  text-decoration: none;
+}

@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react'
+import { business } from '../config/business'
+import { topReactions, totalReactions } from '../lib/reactions'
 import { resolveTags } from '../lib/tags'
 import type { Tag } from '../types/post'
 import type { AdminPost, OwnerApi, PostStatus } from './api'
@@ -156,6 +158,8 @@ export function PostsPage({ api, tags, onTagCreated, prepareImage }: PostsPagePr
                       {dateFormat.format(new Date(post.publishedAt))}
                       {' · '}
                       {post.images.length} {post.images.length === 1 ? 'photo' : 'photos'}
+                      {' · '}
+                      <ReactionSummary counts={post.reactionCounts} />
                       {resolveTags(post.tagIds, tags).map((t) => (
                         <span key={t.id} className="admin-tag">
                           {t.name}
@@ -191,5 +195,19 @@ export function PostsPage({ api, tags, onTagCreated, prepareImage }: PostsPagePr
         </ul>
       )}
     </section>
+  )
+}
+
+/** "12 reactions" plus the top emotes, from the post's live counts. */
+function ReactionSummary({ counts }: { counts: Record<string, number> }) {
+  const total = totalReactions(counts, business.reactions)
+  if (total === 0) return <span>No reactions yet</span>
+  const top = topReactions(counts, business.reactions)
+  return (
+    <span title={top.map((e) => `${e.label}: ${counts[e.id]}`).join(', ')}>
+      <span aria-hidden="true">{top.map((e) => e.emoji).join('')} </span>
+      {total} {total === 1 ? 'reaction' : 'reactions'}
+      <span className="visually-hidden"> ({top.map((e) => `${e.label} ${counts[e.id]}`).join(', ')})</span>
+    </span>
   )
 }
