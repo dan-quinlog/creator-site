@@ -4,6 +4,7 @@ import type { Tag } from '../types/post'
 import type { OwnerApi } from './api'
 import type { PreparedImage } from './images'
 import { InboxPage } from './InboxPage'
+import { SettingsPage } from './SettingsPage'
 import { PostsPage } from './PostsPage'
 import { TagsPage } from './TagsPage'
 import './admin.css'
@@ -15,12 +16,13 @@ interface AdminShellProps {
   onSignOut: () => void
 }
 
-type Page = 'posts' | 'inbox' | 'tags'
+type Page = 'posts' | 'inbox' | 'tags' | 'settings'
 
 const PAGES: { page: Page; label: string }[] = [
   { page: 'posts', label: 'Posts' },
   { page: 'inbox', label: 'Inbox' },
   { page: 'tags', label: 'Tags' },
+  { page: 'settings', label: 'Settings' },
 ]
 
 /** The signed-in owner's workspace. Tags load once and are shared by both pages. */
@@ -94,6 +96,8 @@ export function AdminShell({ api, prepareImage, ownerEmail, onSignOut }: AdminSh
           />
         ) : page === 'inbox' ? (
           <InboxPage api={api} businessName={business.name} onChanged={refreshNewCount} />
+        ) : page === 'settings' ? (
+          <SettingsPage api={api} ownerEmail={ownerEmail} />
         ) : (
           <TagsPage api={api} tags={tags} onTagsChange={setTags} />
         )}

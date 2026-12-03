@@ -2,10 +2,13 @@ import { generateClient } from 'aws-amplify/data'
 import { getUrl, remove, uploadData } from 'aws-amplify/storage'
 import type { Schema } from '../../amplify/data/resource'
 import type { Tag } from '../types/post'
-import type { AdminPost, ContactRequest, ContactStatus, OwnerBackend, PostInput, PostStatus } from './api'
+import type { AdminPost, AlertSettings, ContactRequest, ContactStatus, OwnerBackend, PostInput, PostStatus } from './api'
 
 type PostRecord = Schema['Post']['type']
 type ContactRecord = Schema['ContactRequest']['type']
+
+/** The single SiteSettings record; the alert Lambda reads it by this id. */
+const SETTINGS_ID = 'SITE'
 
 function toContactRequest(r: ContactRecord): ContactRequest {
   return {
@@ -159,6 +162,22 @@ export function createAmplifyBackend(): OwnerBackend {
 
     async deleteContactRequest(id) {
       unwrap(await client.models.ContactRequest.delete({ id }), 'Deleting the message')
+    },
+
+    async getAlertSettings() {
+      const { data, errors } = await client.models.SiteSettings.get({ id: SETTINGS_ID })
+      if (errors?.length) throw new Error(`Loading settings failed: ${errors[0].message}`)
+      return { emailAlertsEnabled: data?.emailAlertsEnabled ?? false, alertEmail: data?.alertEmail ?? '' }
+    },
+
+    async saveAlertSettings(settings) {
+      const input = { id: SETTINGS_ID, emailAlertsEnabled: settings.emailAlertsEnabled, alertEmail: settings.alertEmail || null }
+      const existing = await client.models.SiteSettings.get({ id: SETTINGS_ID })
+      const saved = unwrap(
+        existing.data ? await client.models.SiteSettings.update(input) : await client.models.SiteSettings.create(input),
+        'Saving settings',
+      )
+      return { emailAlertsEnabled: saved.emailAlertsEnabled, alertEmail: saved.alertEmail ?? '' } satisfies AlertSettings
     },
   }
 }
