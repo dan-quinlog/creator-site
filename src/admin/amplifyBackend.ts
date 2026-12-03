@@ -2,9 +2,22 @@ import { generateClient } from 'aws-amplify/data'
 import { getUrl, remove, uploadData } from 'aws-amplify/storage'
 import type { Schema } from '../../amplify/data/resource'
 import type { Tag } from '../types/post'
-import type { AdminPost, OwnerBackend, PostInput, PostStatus } from './api'
+import type { AdminPost, ContactRequest, ContactStatus, OwnerBackend, PostInput, PostStatus } from './api'
 
 type PostRecord = Schema['Post']['type']
+type ContactRecord = Schema['ContactRequest']['type']
+
+function toContactRequest(r: ContactRecord): ContactRequest {
+  return {
+    id: r.id,
+    name: r.name,
+    email: r.email,
+    ...(r.phone ? { phone: r.phone } : {}),
+    message: r.message,
+    status: (r.status ?? 'new') as ContactStatus,
+    submittedAt: r.submittedAt,
+  }
+}
 
 /** Throws the first GraphQL error, if any, so callers see a real failure. */
 function unwrap<T>(result: { data: T | null; errors?: { message: string }[] }, action: string): T {
@@ -129,6 +142,23 @@ export function createAmplifyBackend(): OwnerBackend {
     async imageUrl(key) {
       const { url } = await getUrl({ path: key, options: { expiresIn: 3600 } })
       return url.toString()
+    },
+
+    async listContactRequests(status) {
+      const requests = await collect(
+        (nextToken) =>
+          client.models.ContactRequest.listContactRequestsByStatus({ status }, { sortDirection: 'DESC', limit: 100, nextToken }),
+        'Loading messages',
+      )
+      return requests.map(toContactRequest)
+    },
+
+    async setContactStatus(id, status) {
+      return toContactRequest(unwrap(await client.models.ContactRequest.update({ id, status }), 'Updating the message'))
+    },
+
+    async deleteContactRequest(id) {
+      unwrap(await client.models.ContactRequest.delete({ id }), 'Deleting the message')
     },
   }
 }

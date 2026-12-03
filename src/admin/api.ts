@@ -18,6 +18,18 @@ export interface AdminPost extends PostInput {
   reactionCounts: Record<string, number>
 }
 
+export type ContactStatus = 'new' | 'read' | 'archived'
+
+export interface ContactRequest {
+  id: string
+  name: string
+  email: string
+  phone?: string
+  message: string
+  status: ContactStatus
+  submittedAt: string
+}
+
 /** Single backend calls. Implemented over Amplify in amplifyBackend.ts, faked in tests. */
 export interface OwnerBackend {
   listPostsByStatus(status: PostStatus): Promise<AdminPost[]>
@@ -34,6 +46,9 @@ export interface OwnerBackend {
   uploadImage(data: Blob, extension: string): Promise<string>
   deleteImages(keys: string[]): Promise<void>
   imageUrl(key: string): Promise<string>
+  listContactRequests(status: ContactStatus): Promise<ContactRequest[]>
+  setContactStatus(id: string, status: ContactStatus): Promise<ContactRequest>
+  deleteContactRequest(id: string): Promise<void>
 }
 
 /** What the admin screens use. */
@@ -51,6 +66,10 @@ export interface OwnerApi {
   uploadImage(data: Blob, extension: string): Promise<string>
   deleteImages(keys: string[]): Promise<void>
   imageUrl(key: string): Promise<string>
+  /** Requests with one status, newest first. */
+  listContactRequests(status: ContactStatus): Promise<ContactRequest[]>
+  setContactStatus(id: string, status: ContactStatus): Promise<ContactRequest>
+  deleteContactRequest(id: string): Promise<void>
 }
 
 export function createOwnerApi(backend: OwnerBackend): OwnerApi {
@@ -80,6 +99,9 @@ export function createOwnerApi(backend: OwnerBackend): OwnerApi {
     uploadImage: (data, extension) => backend.uploadImage(data, extension),
     deleteImages: (keys) => (keys.length > 0 ? backend.deleteImages(keys) : Promise.resolve()),
     imageUrl: (key) => backend.imageUrl(key),
+    listContactRequests: (status) => backend.listContactRequests(status),
+    setContactStatus: (id, status) => backend.setContactStatus(id, status),
+    deleteContactRequest: (id) => backend.deleteContactRequest(id),
   }
 }
 
