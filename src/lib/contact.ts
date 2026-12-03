@@ -17,6 +17,9 @@ export type ContactErrors = Partial<Record<keyof ContactInput, string>>
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const PHONE_CHARS = /^[0-9+().\-\s]+$/
 
+/** Basic shape check used by the contact form and the alert settings. */
+export const isValidEmail = (value: string) => value.length <= CONTACT_LIMITS.email && EMAIL.test(value)
+
 /** Trim everything; an empty phone becomes undefined. */
 export function normalizeContact(input: ContactInput): ContactInput {
   const phone = input.phone?.trim()

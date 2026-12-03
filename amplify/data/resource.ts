@@ -39,6 +39,11 @@ import { submitContact } from '../functions/submitContact/resource'
  *  8. Owner: list by status newest first, paged               -> listContactRequestsByStatus (GSI byStatus,
  *     submittedAt DESC)
  *  9. Owner: update status / delete                           -> model CRUD (Owner group only)
+ *  New requests stream to the contactAlert Lambda (INSERT events only), which emails the owner.
+ *
+ * SiteSettings (single record, id = "SITE")
+ *  13. Owner: get / create / update alert settings             -> model get/create/update (Owner only)
+ *  14. contactAlert Lambda: read settings by id                -> GetItem (IAM, GetItem only)
  */
 const schema = a.schema({
   PostStatus: a.enum(['draft', 'published']),
@@ -99,6 +104,13 @@ const schema = a.schema({
         .name('byStatus')
         .queryField('listContactRequestsByStatus'),
     ])
+    .authorization((allow) => [allow.group('Owner')]),
+
+  SiteSettings: a
+    .model({
+      emailAlertsEnabled: a.boolean().required(),
+      alertEmail: a.email(),
+    })
     .authorization((allow) => [allow.group('Owner')]),
 
   /** The public view of a post. */
