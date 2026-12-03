@@ -1,0 +1,30 @@
+version: 1
+# Amplify Hosting build spec. Each connected branch (staging, main) deploys its own backend
+# (Cognito, AppSync, DynamoDB, S3, Lambdas) and then builds the site against it.
+backend:
+  phases:
+    preBuild:
+      commands:
+        - nvm install 22 && nvm use 22
+        - npm ci --cache .npm --prefer-offline
+    build:
+      commands:
+        # Writes this branch's amplify_outputs.json, which the frontend build reads.
+        # ALERT_* branch environment variables (optional) switch on contact email alerts.
+        - npx ampx pipeline-deploy --branch $AWS_BRANCH --app-id $AWS_APP_ID
+frontend:
+  phases:
+    preBuild:
+      commands:
+        - nvm use 22
+    build:
+      commands:
+        - npm run build
+  artifacts:
+    baseDirectory: dist
+    files:
+      - '**/*'
+  cache:
+    paths:
+      - .npm/**/*
+      - node_modules/**/*
