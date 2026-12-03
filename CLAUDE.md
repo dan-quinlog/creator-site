@@ -6,13 +6,14 @@ A social-feed style site for a local business: business info on the left, a cont
 - AWS profile: `nee` (pass `--profile nee` on every `ampx`/AWS command). Requires an MFA/SSO login before use; if commands fail with expired or missing credentials, ask me to re-authenticate.
 - AWS region: `us-east-1`
 - IaC: Amplify Gen 2 (`amplify/`)
+- Sandbox deploy with alerts: `set -a; . <(grep '^ALERT_' .env.local | tr -d ''); set +a; npx ampx sandbox --once --profile nee` (Git Bash). Without the vars, alerts deploy switched off and the SES identity is removed.
 - Narrow tests: `npm run test:changed`. Full suite (promotions only): `npm run test:full`
 - Hosting model: **one deployment per business.** Each new client gets a personalized copy with its own backend. No multi-tenancy in the code.
 
 ## Personalizing for a business
 - Business info, branding images, copy, and reaction emotes live in `src/config/business.ts`.
 - Reaction emotes: each has a stable `id`, a `label`, an `emoji`, and an optional custom `image` (square SVG/PNG in `public/emotes/`) that replaces the emoji. Never rename an `id` once reactions exist; counts are stored under it.
-- Email alert sender (and SES-sandbox recipients, optional inbox link) live in `amplify/alerts.config.ts` (backend-only). An empty `fromAddress` deploys with alerts off.
+- Email alert addresses come from env vars read by `amplify/alerts.config.ts` at deploy time (`ALERT_FROM_ADDRESS`, `ALERT_SANDBOX_RECIPIENTS` comma-separated, optional `ALERT_ADMIN_URL`, `ALERT_FROM_NAME`), so they stay out of the public repo. Locally they live in `.env.local`; hosted branches set them as build env vars. No `ALERT_FROM_ADDRESS` = alerts off.
 - Colors are CSS variables in `src/styles/theme.css`.
 - Placeholder images: top banner, left-column image, right-column CTA image.
 
