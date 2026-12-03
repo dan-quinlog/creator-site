@@ -1,0 +1,143 @@
+/* Keep the page from scrolling behind an open viewer. */
+html:has(.photo-viewer[open]) {
+  overflow: hidden;
+}
+
+/* Desktop: slideshow on the left, the post on the right. */
+.photo-viewer[open] {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 380px;
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: #111612;
+  color: var(--ink);
+}
+
+.photo-viewer::backdrop {
+  background: rgb(0 0 0 / 0.6);
+}
+
+.photo-viewer__stage {
+  /* Space kept clear around the photo for the close button, arrows, and count. */
+  --gutter-y: 3.5rem;
+  --gutter-x: 4.5rem;
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  touch-action: pan-y;
+  user-select: none;
+}
+
+/* Sized to the stage (minus gutters) and letterboxed, so any shape fits without cropping. */
+.photo-viewer__image {
+  position: absolute;
+  top: var(--gutter-y);
+  left: var(--gutter-x);
+  width: calc(100% - 2 * var(--gutter-x));
+  height: calc(100% - 2 * var(--gutter-y));
+  max-width: none;
+  object-fit: contain;
+}
+
+.photo-viewer__panel {
+  overflow-y: auto;
+  background: var(--stone);
+  border-left: 1px solid var(--sage);
+}
+
+.photo-viewer__panel .post__header {
+  padding-top: 1.25rem;
+}
+
+.photo-viewer__panel .post__header h2 {
+  margin: 0;
+  font-size: 1.3rem;
+}
+
+.photo-viewer__close,
+.photo-viewer__nav {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  border: none;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.15);
+  color: #fff;
+  font: inherit;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.photo-viewer__close:hover,
+.photo-viewer__nav:hover {
+  background: rgb(255 255 255 / 0.3);
+}
+
+.photo-viewer__close {
+  top: 0.75rem;
+  left: 0.75rem;
+  width: 2.5rem;
+  height: 2.5rem;
+  font-size: 1.6rem;
+}
+
+.photo-viewer__nav {
+  top: 50%;
+  width: 3rem;
+  height: 3rem;
+  font-size: 2rem;
+  transform: translateY(-50%);
+}
+
+.photo-viewer__nav--prev {
+  left: 0.75rem;
+}
+
+.photo-viewer__nav--next {
+  right: 0.75rem;
+}
+
+.photo-viewer__count {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  margin: 0;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 0.45);
+  color: #fff;
+  font-size: 0.85rem;
+}
+
+/* Phones and narrow windows: photo on top, the post below; the whole viewer scrolls. */
+@media (max-width: 800px) {
+  .photo-viewer[open] {
+    display: block;
+    overflow-y: auto;
+  }
+
+  .photo-viewer__stage {
+    --gutter-y: 3.25rem;
+    --gutter-x: 0.5rem;
+    height: 65dvh;
+  }
+
+  .photo-viewer__panel {
+    min-height: 35dvh;
+    overflow: visible;
+    border-left: none;
+  }
+
+  .photo-viewer__nav {
+    width: 2.5rem;
+    height: 2.5rem;
+    font-size: 1.6rem;
+  }
+}

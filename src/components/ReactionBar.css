@@ -1,0 +1,127 @@
+.reactions {
+  padding: 0.5rem 1rem;
+  border-top: 1px solid var(--sage);
+}
+
+.emote {
+  display: inline-block;
+  width: 1.5em;
+  height: 1.5em;
+  font-size: 1.1rem;
+  line-height: 1.5em;
+  text-align: center;
+  object-fit: contain;
+}
+
+/* Inline so only the counter (and the open tray) count as the hover area, not the whole row. */
+.reactions__anchor {
+  position: relative;
+  display: inline-block;
+}
+
+.reactions__counter {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.3rem 0.7rem 0.3rem 0.45rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+
+.reactions__counter:hover,
+.reactions__counter[aria-expanded='true'] {
+  border-color: var(--sage);
+  background: var(--sand);
+}
+
+.reactions__counter.is-active {
+  border-color: var(--moss);
+  background: #e6eedd;
+  color: var(--forest);
+  font-weight: 600;
+}
+
+.reactions__stack {
+  display: inline-flex;
+}
+
+.reactions__stack .emote {
+  margin-right: -0.35em;
+  border-radius: 50%;
+  background: var(--stone);
+  box-shadow: 0 0 0 2px var(--stone);
+  font-size: 0.95rem;
+}
+
+.reactions__stack .emote:last-child {
+  margin-right: 0.15em;
+}
+
+.reactions__stack.is-empty {
+  opacity: 0.55;
+  filter: grayscale(0.6);
+}
+
+.reactions__tray {
+  position: absolute;
+  left: 0;
+  bottom: 100%;
+  margin-bottom: 0.3rem;
+  z-index: 5;
+  display: flex;
+  gap: 0.15rem;
+  padding: 0.3rem;
+  border: 1px solid var(--sage);
+  border-radius: 999px;
+  background: var(--stone);
+  box-shadow: 0 6px 20px rgb(38 48 42 / 0.18);
+  animation: tray-in 120ms ease-out;
+}
+
+.reactions__option {
+  display: grid;
+  place-items: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  transition: transform 120ms ease-out;
+}
+
+.reactions__option .emote {
+  font-size: 1.5rem;
+}
+
+.reactions__option:hover,
+.reactions__option:focus-visible {
+  transform: scale(1.25);
+}
+
+.reactions__option[aria-pressed='true'] {
+  background: #e6eedd;
+}
+
+@keyframes tray-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reactions__tray {
+    animation: none;
+  }
+
+  .reactions__option {
+    transition: none;
+  }
+}

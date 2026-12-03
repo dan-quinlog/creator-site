@@ -1,0 +1,66 @@
+.tag-filter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  padding: 0.75rem 1.25rem;
+}
+
+.tag-filter label {
+  color: var(--bark);
+  font-weight: 600;
+}
+
+.tag-filter select {
+  flex: 1 1 14rem;
+  max-width: 24rem;
+  padding: 0.45rem 0.6rem;
+  border: 1px solid var(--sage);
+  border-radius: 8px;
+  background: var(--stone);
+  color: var(--ink);
+  font: inherit;
+}
+
+.tag-filter__clear {
+  padding: 0.3rem 0.8rem;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--forest);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* Tag chips on post cards. */
+.post__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0 1.25rem 0.9rem;
+  list-style: none;
+}
+
+.tag-chip {
+  padding: 0.2rem 0.65rem;
+  border: 1px solid var(--sage);
+  border-radius: 999px;
+  background: #eef3e8;
+  color: var(--forest);
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.tag-chip:hover {
+  border-color: var(--moss);
+  background: #e2ebd8;
+}
+
+.tag-chip[aria-pressed='true'] {
+  border-color: var(--moss);
+  background: var(--moss);
+  color: #fff;
+}
