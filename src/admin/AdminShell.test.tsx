@@ -34,6 +34,8 @@ function fakeApi(newCount: number): OwnerApi {
       return { ...found, status }
     }),
     deleteContactRequest: vi.fn(),
+    getAlertSettings: vi.fn(async () => ({ emailAlertsEnabled: false, alertEmail: '' })),
+    saveAlertSettings: vi.fn(),
   }
 }
 

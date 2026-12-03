@@ -39,6 +39,8 @@ function fakeBackend(overrides: Partial<OwnerBackend> = {}) {
     listContactRequests: vi.fn(async () => []),
     setContactStatus: vi.fn(),
     deleteContactRequest: vi.fn(),
+    getAlertSettings: vi.fn(async () => ({ emailAlertsEnabled: false, alertEmail: '' })),
+    saveAlertSettings: vi.fn(),
     ...overrides,
   }
   return { backend, calls }

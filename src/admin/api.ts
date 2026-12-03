@@ -18,6 +18,11 @@ export interface AdminPost extends PostInput {
   reactionCounts: Record<string, number>
 }
 
+export interface AlertSettings {
+  emailAlertsEnabled: boolean
+  alertEmail: string
+}
+
 export type ContactStatus = 'new' | 'read' | 'archived'
 
 export interface ContactRequest {
@@ -49,6 +54,9 @@ export interface OwnerBackend {
   listContactRequests(status: ContactStatus): Promise<ContactRequest[]>
   setContactStatus(id: string, status: ContactStatus): Promise<ContactRequest>
   deleteContactRequest(id: string): Promise<void>
+  /** Alerts are off with no address until the owner saves settings. */
+  getAlertSettings(): Promise<AlertSettings>
+  saveAlertSettings(settings: AlertSettings): Promise<AlertSettings>
 }
 
 /** What the admin screens use. */
@@ -70,6 +78,9 @@ export interface OwnerApi {
   listContactRequests(status: ContactStatus): Promise<ContactRequest[]>
   setContactStatus(id: string, status: ContactStatus): Promise<ContactRequest>
   deleteContactRequest(id: string): Promise<void>
+  /** Alerts are off with no address until the owner saves settings. */
+  getAlertSettings(): Promise<AlertSettings>
+  saveAlertSettings(settings: AlertSettings): Promise<AlertSettings>
 }
 
 export function createOwnerApi(backend: OwnerBackend): OwnerApi {
@@ -102,6 +113,9 @@ export function createOwnerApi(backend: OwnerBackend): OwnerApi {
     listContactRequests: (status) => backend.listContactRequests(status),
     setContactStatus: (id, status) => backend.setContactStatus(id, status),
     deleteContactRequest: (id) => backend.deleteContactRequest(id),
+    getAlertSettings: () => backend.getAlertSettings(),
+    saveAlertSettings: (settings) =>
+      backend.saveAlertSettings({ ...settings, alertEmail: settings.alertEmail.trim() }),
   }
 }
 

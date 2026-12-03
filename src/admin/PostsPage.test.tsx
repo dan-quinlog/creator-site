@@ -38,6 +38,8 @@ function setup(overrides: Partial<OwnerApi> = {}) {
     listContactRequests: vi.fn(async () => []),
     setContactStatus: vi.fn(),
     deleteContactRequest: vi.fn(),
+    getAlertSettings: vi.fn(async () => ({ emailAlertsEnabled: false, alertEmail: '' })),
+    saveAlertSettings: vi.fn(),
     ...overrides,
   }
   render(<PostsPage api={api} tags={testTags} onTagCreated={() => {}} prepareImage={vi.fn()} />)

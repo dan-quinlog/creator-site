@@ -426,3 +426,46 @@
 .inbox__actions .button {
   text-decoration: none;
 }
+
+/* Settings */
+.settings-form {
+  display: grid;
+  gap: 1rem;
+  justify-items: start;
+}
+
+.settings-form fieldset {
+  display: grid;
+  gap: 0.45rem;
+  width: 100%;
+  max-width: 34rem;
+  margin: 0;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--sage);
+  border-radius: 8px;
+}
+
+.settings-form legend {
+  padding: 0 0.3rem;
+  font-weight: 600;
+  color: var(--bark);
+}
+
+.settings-form label {
+  font-weight: 600;
+  color: var(--bark);
+}
+
+.settings-form__toggle {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin-bottom: 0.4rem;
+  font-weight: 400 !important;
+  color: var(--ink) !important;
+}
+
+.settings-form input:disabled {
+  background: var(--sand);
+  color: var(--muted);
+}
