@@ -58,6 +58,8 @@ SiteSettings { id: "SITE", emailAlertsEnabled, alertEmail }   (phase 7)
 - `/admin` (lazy-loaded; visitors never download it). Amplify UI `Authenticator` with sign-up hidden, then an Owner-group check.
 - Layers: `OwnerBackend` (single Amplify calls, `src/admin/amplifyBackend.ts`) → `createOwnerApi` (multi-step operations: post delete removes reactions + images, tag delete strips posts) → pages get `OwnerApi` as a prop.
 - Images: `prepareImage` resizes in the browser (≤1600px, WebP or JPEG) before `uploadData` to `posts/<uuid>.<ext>`. The editor deletes photos uploaded during an abandoned edit, and deletes removed originals only after the post saves.
+- Inbox: New / Read / Archived tabs via `listContactRequestsByStatus` (newest first). Opening a new message marks it read (it stays in view until the tab changes). The Inbox tab shows the new-message count, refreshed after inbox actions.
+- The admin post list shows reaction totals per post from `reactionCounts`.
 - Hosting needs an SPA rewrite (`/<*>` → `/index.html`, 200) so `/admin` works on refresh.
 
 ## Public feed
@@ -78,7 +80,7 @@ SiteSettings { id: "SITE", emailAlertsEnabled, alertEmail }   (phase 7)
 - Default auth mode is `userPool` (owner). Public calls (`publicFeed`, `react`, `myReactions`, `submitContact`) must pass `authMode: "identityPool"`, so visitors and the signed-in owner alike are identified by their identity id.
 
 ## Build phases (one feature branch + PR into dev each)
-Done: 0 setup · 1 layout shell (theme, grid, placeholders, reactions + tag UI on sample data) · 2 backend (auth, storage, data, publicFeed + reactions Lambdas, tags) · 3 owner tools · 4 live feed (plus photo viewer) · 5 contact form.
+Done: 0 setup · 1 layout shell (theme, grid, placeholders, reactions + tag UI on sample data) · 2 backend (auth, storage, data, publicFeed + reactions Lambdas, tags) · 3 owner tools · 4 live feed (plus photo viewer) · 5 contact form · 6 owner inbox.
 
 Remaining, in order (owner tools moved ahead of the live feed so real content exists to display):
 3. Owner tools: `/admin` route, sign-in (Owner group only), post list by status, create/edit/delete posts (delete also removes its reactions and images), draft/publish, display date, up to 4 images with client-side resize, pick tags on a post, create/rename/delete tags (delete strips the id from posts).

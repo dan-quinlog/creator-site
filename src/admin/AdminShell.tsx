@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { business } from '../config/business'
 import type { Tag } from '../types/post'
 import type { OwnerApi } from './api'
 import type { PreparedImage } from './images'
+import { InboxPage } from './InboxPage'
 import { PostsPage } from './PostsPage'
 import { TagsPage } from './TagsPage'
 import './admin.css'
@@ -14,13 +15,29 @@ interface AdminShellProps {
   onSignOut: () => void
 }
 
-type Page = 'posts' | 'tags'
+type Page = 'posts' | 'inbox' | 'tags'
+
+const PAGES: { page: Page; label: string }[] = [
+  { page: 'posts', label: 'Posts' },
+  { page: 'inbox', label: 'Inbox' },
+  { page: 'tags', label: 'Tags' },
+]
 
 /** The signed-in owner's workspace. Tags load once and are shared by both pages. */
 export function AdminShell({ api, prepareImage, ownerEmail, onSignOut }: AdminShellProps) {
   const [page, setPage] = useState<Page>('posts')
   const [tags, setTags] = useState<Tag[]>([])
   const [tagError, setTagError] = useState<string | null>(null)
+  const [newMessages, setNewMessages] = useState(0)
+
+  const refreshNewCount = useCallback(() => {
+    api.listContactRequests('new').then(
+      (requests) => setNewMessages(requests.length),
+      () => {},
+    )
+  }, [api])
+
+  useEffect(refreshNewCount, [refreshNewCount])
 
   useEffect(() => {
     api.listTags().then(setTags, (e: unknown) =>
@@ -36,15 +53,21 @@ export function AdminShell({ api, prepareImage, ownerEmail, onSignOut }: AdminSh
           <p className="admin__subtitle">Owner tools{ownerEmail ? ` · ${ownerEmail}` : ''}</p>
         </div>
         <nav aria-label="Owner tools" className="admin__nav">
-          {(['posts', 'tags'] as const).map((p) => (
+          {PAGES.map(({ page: p, label }) => (
             <button
               key={p}
               type="button"
               className="admin-tab"
               aria-current={page === p ? 'page' : undefined}
+              aria-label={p === 'inbox' && newMessages > 0 ? `Inbox, ${newMessages} new` : undefined}
               onClick={() => setPage(p)}
             >
-              {p === 'posts' ? 'Posts' : 'Tags'}
+              {label}
+              {p === 'inbox' && newMessages > 0 && (
+                <span className="admin-count" aria-hidden="true">
+                  {newMessages}
+                </span>
+              )}
             </button>
           ))}
           <a className="admin-link" href="/">
@@ -69,6 +92,8 @@ export function AdminShell({ api, prepareImage, ownerEmail, onSignOut }: AdminSh
             prepareImage={prepareImage}
             onTagCreated={(tag) => setTags((ts) => [...ts, tag])}
           />
+        ) : page === 'inbox' ? (
+          <InboxPage api={api} businessName={business.name} onChanged={refreshNewCount} />
         ) : (
           <TagsPage api={api} tags={tags} onTagsChange={setTags} />
         )}

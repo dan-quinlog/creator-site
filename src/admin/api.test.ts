@@ -36,6 +36,9 @@ function fakeBackend(overrides: Partial<OwnerBackend> = {}) {
     uploadImage: vi.fn(),
     deleteImages: vi.fn(log('deleteImages')),
     imageUrl: vi.fn(),
+    listContactRequests: vi.fn(async () => []),
+    setContactStatus: vi.fn(),
+    deleteContactRequest: vi.fn(),
     ...overrides,
   }
   return { backend, calls }

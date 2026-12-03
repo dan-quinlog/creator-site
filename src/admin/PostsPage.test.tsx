@@ -20,7 +20,7 @@ const post = (overrides: Partial<AdminPost>): AdminPost => ({
 function setup(overrides: Partial<OwnerApi> = {}) {
   const published = [
     post({ id: 'a', title: 'Gate', tagIds: ['t-weld'], images: ['posts/1.webp', 'posts/2.webp'] }),
-    post({ id: 'b', title: 'Trailer' }),
+    post({ id: 'b', title: 'Trailer', reactionCounts: { love: 3, wow: 1 } }),
   ]
   const drafts = [post({ id: 'd', title: 'Half-done shed', status: 'draft' })]
   const api: OwnerApi = {
@@ -35,6 +35,9 @@ function setup(overrides: Partial<OwnerApi> = {}) {
     uploadImage: vi.fn(),
     deleteImages: vi.fn(async () => {}),
     imageUrl: vi.fn(async (key) => `https://cdn.test/${key}`),
+    listContactRequests: vi.fn(async () => []),
+    setContactStatus: vi.fn(),
+    deleteContactRequest: vi.fn(),
     ...overrides,
   }
   render(<PostsPage api={api} tags={testTags} onTagCreated={() => {}} prepareImage={vi.fn()} />)
@@ -54,6 +57,14 @@ describe('PostsPage', () => {
     const gate = screen.getAllByRole('listitem')[0]
     expect(gate).toHaveTextContent('2 photos')
     expect(gate).toHaveTextContent('Welding')
+  })
+
+  it('shows reaction totals for each post', async () => {
+    setup()
+    const items = within(await screen.findByRole('list', { name: 'Published posts' })).getAllByRole('listitem')
+    expect(items[0]).toHaveTextContent('No reactions yet')
+    expect(items[1]).toHaveTextContent('4 reactions')
+    expect(items[1]).toHaveTextContent('(Love it 3, Wow 1)')
   })
 
   it('switches to drafts', async () => {
