@@ -1,0 +1,106 @@
+.page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    'left'
+    'center';
+  gap: 1.25rem;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 1.25rem 1rem 5rem;
+}
+
+.page__left {
+  grid-area: left;
+}
+
+.page__center {
+  grid-area: center;
+}
+
+.page__right {
+  display: none;
+}
+
+.feed {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.feed__empty {
+  margin: 0;
+  padding: 2rem;
+  text-align: center;
+  color: var(--muted);
+}
+
+@media (min-width: 760px) {
+  .page {
+    grid-template-columns: 260px minmax(0, 1fr);
+    grid-template-areas: 'left center';
+    align-items: start;
+  }
+}
+
+/* Sticky sidebars only when the viewport is tall enough to show them whole. */
+@media (min-width: 760px) and (min-height: 820px) {
+  .page__left,
+  .page__right {
+    position: sticky;
+    top: 1rem;
+  }
+}
+
+@media (min-width: 1100px) {
+  .page {
+    grid-template-columns: 260px minmax(0, 1fr) 260px;
+    grid-template-areas: 'left center right';
+    padding-bottom: 2rem;
+  }
+
+  .page__right {
+    display: block;
+    grid-area: right;
+  }
+
+  .contact-fab {
+    display: none;
+  }
+}
+
+.load-more {
+  display: grid;
+  justify-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0 1rem;
+}
+
+.load-more__status {
+  margin: 0;
+  color: var(--muted);
+  text-align: center;
+}
+
+.load-more__button {
+  padding: 0.5rem 1.1rem;
+  border: 1px solid var(--sage);
+  border-radius: 999px;
+  background: var(--stone);
+  color: var(--forest);
+  font: inherit;
+  cursor: pointer;
+}
+
+.load-more__button:hover {
+  background: #eef3e8;
+}
+
+.feed__notice {
+  margin: 0;
+  padding: 0.6rem 1rem;
+  border-left: 4px solid #a3412f;
+  border-radius: 8px;
+  background: #f8e9e4;
+  color: #7a2e20;
+}
