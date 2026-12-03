@@ -6,7 +6,7 @@ A social-feed style site for a local business: business info on the left, a cont
 - AWS profile: `nee` (pass `--profile nee` on every `ampx`/AWS command). Requires an MFA/SSO login before use; if commands fail with expired or missing credentials, ask me to re-authenticate.
 - AWS region: `us-east-1`
 - IaC: Amplify Gen 2 (`amplify/`)
-- Sandbox deploy with alerts: `set -a; . <(grep '^ALERT_' .env.local | tr -d ''); set +a; npx ampx sandbox --once --profile nee` (Git Bash). Without the vars, alerts deploy switched off and the SES identity is removed.
+- Sandbox deploy with alerts: `set -a; . <(grep '^ALERT_' .env.local | tr -d '\r'); set +a; npx ampx sandbox --once --profile nee` (Git Bash). Without the vars, alerts deploy switched off and the SES identity is removed.
 - Narrow tests: `npm run test:changed`. Full suite (promotions only): `npm run test:full`
 - Hosting model: **one deployment per business.** Each new client gets a personalized copy with its own backend. No multi-tenancy in the code.
 
