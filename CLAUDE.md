@@ -5,7 +5,7 @@ A social-feed style site for a local business: business info on the left, a cont
 ## Project facts
 - AWS profile: `nee` (pass `--profile nee` on every `ampx`/AWS command). Requires an MFA/SSO login before use; if commands fail with expired or missing credentials, ask me to re-authenticate.
 - AWS region: `us-east-1`
-- IaC: Amplify Gen 2 (`amplify/`)
+- IaC: Amplify Gen 2 (`amplify/`) for each backend; CDK (`infra/hosting/`) for the Amplify Hosting app and its `staging`/`main` branches. Runbook: `docs/hosting.md`.
 - Sandbox deploy with alerts: `set -a; . <(grep '^ALERT_' .env.local | tr -d '\r'); set +a; npx ampx sandbox --once --profile nee` (Git Bash). Without the vars, alerts deploy switched off and the SES identity is removed.
 - Narrow tests: `npm run test:changed`. Full suite (promotions only): `npm run test:full`
 - Hosting model: **one deployment per business.** Each new client gets a personalized copy with its own backend. No multi-tenancy in the code.
@@ -63,7 +63,7 @@ SiteSettings { id: "SITE", emailAlertsEnabled, alertEmail }   (phase 7)
 - Images: `prepareImage` resizes in the browser (≤1600px, WebP or JPEG) before `uploadData` to `posts/<uuid>.<ext>`. The editor deletes photos uploaded during an abandoned edit, and deletes removed originals only after the post saves.
 - Inbox: New / Read / Archived tabs via `listContactRequestsByStatus` (newest first). Opening a new message marks it read (it stays in view until the tab changes). The Inbox tab shows the new-message count, refreshed after inbox actions.
 - The admin post list shows reaction totals per post from `reactionCounts`.
-- Hosting needs an SPA rewrite (`/<*>` → `/index.html`, 200) so `/admin` works on refresh.
+- Hosting uses Amplify's SPA rewrite regex (`SPA_REWRITE` in `infra/hosting/hostingStack.ts`) so `/admin` works on refresh. A plain `/<*>` rule would also rewrite JS/CSS.
 
 ## Public feed
 - `Root` creates `createAmplifyPublicApi()` once and passes it to `App` as a `PublicApi` prop (tests use `src/test/fakePublicApi.ts`).
@@ -92,9 +92,15 @@ Remaining, in order (owner tools moved ahead of the live feed so real content ex
 6. Owner inbox: list contact requests, mark read/archived, "new" badge. Reaction totals per post in the admin post list.
 7. Email alerts: SiteSettings toggle + alert email in admin; stream-triggered Lambda sends via SES.
 
+## Hosting
+- `amplify.yml` builds each branch: `ampx pipeline-deploy` (that branch's own backend, writes `amplify_outputs.json`), then `npm run build`. Node 22 via nvm.
+- The hosting stack (`infra/hosting`) serves staging and main, so I don't deploy it. Give the user the `cdk deploy` command from `docs/hosting.md`.
+- GitHub is connected through the Amplify GitHub App. The stack takes a one-time GitHub token as a NoEcho parameter; it is never stored in code.
+- Per-branch alert addresses come from `MAIN_ALERT_*` / `STAGING_ALERT_*` env vars at `cdk deploy` time and become Amplify branch env vars.
+
 ## Gotchas
 - TypeScript is pinned to 5.x: `create-amplify` downgraded it from the Vite template's 7.x because Amplify's tooling needs 5.x.
-- `npm run typecheck` checks both the app (`tsc -b`) and the backend (`tsc -p amplify`).
+- `npm run typecheck` checks the app (`tsc -b`), the backend (`tsc -p amplify`), and the hosting stack (`tsc -p infra`).
 - The reactions Lambda imports emote ids from `src/config/business.ts`, so the config is the single source of truth. Keep that file free of browser-only imports.
 - Backend tests that need Node APIs start with `// @vitest-environment node`.
 - Custom JS resolvers (`a.handler.custom`) can't use identity pool auth (`allow.guest()`), so public custom operations are Lambdas (`a.handler.function`).

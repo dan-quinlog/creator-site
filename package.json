@@ -8,7 +8,7 @@
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "lint": "oxlint",
-    "typecheck": "tsc -b && tsc -p amplify --noEmit",
+    "typecheck": "tsc -b && tsc -p amplify --noEmit && tsc -p infra",
     "test:changed": "vitest run --changed dev",
     "test:full": "npm run typecheck && vitest run"
   },
@@ -34,6 +34,7 @@
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.1.2",
+    "aws-cdk": "^2.1149.0",
     "aws-cdk-lib": "^2.268.0",
     "constructs": "^10.8.1",
     "esbuild": "^0.28.2",

@@ -31,3 +31,7 @@ amplifyconfiguration*
 # Env / secrets
 .env
 .env.*
+
+# CDK
+infra/**/cdk.out
+infra/**/cdk.context.json
