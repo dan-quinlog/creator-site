@@ -5,6 +5,7 @@ import { data } from './data/resource'
 import { publicFeed } from './functions/publicFeed/resource'
 import { reactions } from './functions/reactions/resource'
 import { storage } from './storage/resource'
+import { submitContact } from './functions/submitContact/resource'
 
 const backend = defineBackend({
   auth,
@@ -12,6 +13,7 @@ const backend = defineBackend({
   storage,
   reactions,
   publicFeed,
+  submitContact,
 })
 
 // Only an admin can create users (the business owner). Visitors never sign up.
@@ -46,3 +48,8 @@ publicFeedFn.addToRolePolicy(
   }),
 )
 backend.publicFeed.addEnvironment('POST_TABLE_NAME', postTable.tableName)
+
+// Contact Lambda: may only add new contact requests.
+const contactTable = backend.data.resources.tables['ContactRequest']
+contactTable.grant(backend.submitContact.resources.lambda, 'dynamodb:PutItem')
+backend.submitContact.addEnvironment('CONTACT_TABLE_NAME', contactTable.tableName)

@@ -37,6 +37,8 @@ export interface BusinessConfig {
     heading: string
     text: string
     buttonLabel: string
+    /** Shown after the contact form is sent. */
+    successText: string
   }
 }
 
@@ -69,5 +71,6 @@ export const business: BusinessConfig = {
     heading: 'Start your project',
     text: 'Tell us what you have in mind and we will get back to you within one business day.',
     buttonLabel: 'Contact us',
+    successText: 'We got your message and will get back to you within one business day.',
   },
 }

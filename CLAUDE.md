@@ -46,8 +46,9 @@ PostReaction { postId (PK), visitorId (SK, Cognito identity id), emote }
 
 ContactRequest { id, name, email, phone?, message, status: new|read|archived, submittedAt }
   GSI byStatus: status + submittedAt
-  Visitors submit through a submitContact Lambda mutation (phase 5): validates input, drops honeypot
-  hits, forces status = new. Owner: model CRUD + listContactRequestsByStatus.
+  Visitors submit through the submitContact Lambda mutation: validates with src/lib/contact.ts (the
+  same rules as the form), answers honeypot hits with a normal success but stores nothing, forces
+  status = new, and records the visitor's identity id. PutItem only. Owner: model CRUD + listContactRequestsByStatus.
 
 SiteSettings { id: "SITE", emailAlertsEnabled, alertEmail }   (phase 7)
   Owner get/update; alert Lambda reads by id.
@@ -67,11 +68,17 @@ SiteSettings { id: "SITE", emailAlertsEnabled, alertEmail }   (phase 7)
 - Reactions are optimistic: local counts update at once, the server's counts replace them, and a failure rolls back with a notice. Only the latest request per post may apply.
 - Image keys become signed URLs (1 hour) when a page loads.
 
+## Contact form
+- `ContactDialog` is a native modal `<dialog>` that stays mounted while closed, so a half-written message survives an accidental close; it resets after a successful send.
+- Validation rules live in `src/lib/contact.ts` and are bundled into the Lambda, like the emote ids in `business.ts`. Keep it free of browser-only imports.
+- Honeypot field `website` is off-screen, `aria-hidden`, and `tabIndex={-1}`.
+- Copy: `business.cta.heading` / `text` / `successText`; the failure message offers `business.phone`.
+
 ## Calling the API from the frontend
 - Default auth mode is `userPool` (owner). Public calls (`publicFeed`, `react`, `myReactions`, `submitContact`) must pass `authMode: "identityPool"`, so visitors and the signed-in owner alike are identified by their identity id.
 
 ## Build phases (one feature branch + PR into dev each)
-Done: 0 setup · 1 layout shell (theme, grid, placeholders, reactions + tag UI on sample data) · 2 backend (auth, storage, data, publicFeed + reactions Lambdas, tags) · 3 owner tools · 4 live feed.
+Done: 0 setup · 1 layout shell (theme, grid, placeholders, reactions + tag UI on sample data) · 2 backend (auth, storage, data, publicFeed + reactions Lambdas, tags) · 3 owner tools · 4 live feed (plus photo viewer) · 5 contact form.
 
 Remaining, in order (owner tools moved ahead of the live feed so real content exists to display):
 3. Owner tools: `/admin` route, sign-in (Owner group only), post list by status, create/edit/delete posts (delete also removes its reactions and images), draft/publish, display date, up to 4 images with client-side resize, pick tags on a post, create/rename/delete tags (delete strips the id from posts).

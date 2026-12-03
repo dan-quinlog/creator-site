@@ -29,6 +29,7 @@ export function createFakePublicApi(posts: Post[], tags: Tag[], initialReactions
     myReactions: vi.fn<PublicApi['myReactions']>(async (ids) =>
       Object.fromEntries(ids.filter((id) => mine.has(id)).map((id) => [id, mine.get(id)!])),
     ),
+    submitContact: vi.fn<PublicApi['submitContact']>(async () => {}),
   } satisfies PublicApi
 
   return api

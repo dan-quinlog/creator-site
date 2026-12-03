@@ -1,0 +1,139 @@
+html:has(.contact-dialog[open]) {
+  overflow: hidden;
+}
+
+.contact-dialog {
+  width: min(560px, calc(100vw - 2rem));
+  max-height: calc(100dvh - 2rem);
+  padding: 0;
+  border: none;
+  border-radius: var(--radius);
+  background: var(--stone);
+  color: var(--ink);
+  box-shadow: 0 20px 60px rgb(20 26 22 / 0.35);
+}
+
+.contact-dialog::backdrop {
+  background: rgb(20 26 22 / 0.55);
+}
+
+.contact-dialog__card {
+  position: relative;
+  padding: 1.5rem 1.5rem 1.25rem;
+}
+
+.contact-dialog h2 {
+  margin: 0 2.5rem 0.4rem 0;
+  font-size: 1.5rem;
+}
+
+.contact-dialog__intro {
+  margin: 0 0 1rem;
+  color: var(--muted);
+}
+
+.contact-dialog__close {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--forest);
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.contact-dialog__close:hover {
+  background: var(--sand);
+}
+
+.contact-field {
+  display: grid;
+  gap: 0.3rem;
+  margin-bottom: 0.9rem;
+}
+
+.contact-field label {
+  font-weight: 600;
+  color: var(--bark);
+}
+
+.contact-field__hint {
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.contact-field input,
+.contact-field textarea {
+  width: 100%;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--sage);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+}
+
+.contact-field textarea {
+  resize: vertical;
+}
+
+.contact-field--invalid input,
+.contact-field--invalid textarea {
+  border-color: #a3412f;
+}
+
+.contact-field__error,
+.contact-dialog__failed {
+  margin: 0;
+  color: #9b3a2a;
+  font-size: 0.9rem;
+}
+
+.contact-dialog__failed {
+  margin-bottom: 0.75rem;
+  padding: 0.6rem 0.8rem;
+  border-left: 4px solid #a3412f;
+  background: #f8e9e4;
+}
+
+/* Honeypot: off-screen rather than display:none, which some bots skip. */
+.contact-dialog__trap {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.contact-dialog__actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.contact-dialog__sent {
+  padding: 0.5rem 0;
+}
+
+.contact-dialog__sent p {
+  margin: 0 0 1.25rem;
+}
+
+@media (max-width: 600px) {
+  .contact-dialog {
+    width: 100vw;
+    max-width: 100vw;
+    max-height: 100dvh;
+    height: 100dvh;
+    margin: 0;
+    border-radius: 0;
+  }
+
+  .contact-dialog__actions .button {
+    width: 100%;
+  }
+}

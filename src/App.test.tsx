@@ -51,6 +51,27 @@ describe('App', () => {
     expect(feed().getByText("You're all caught up.")).toBeInTheDocument()
   })
 
+  it('opens the contact form from the Contact us button and sends it', async () => {
+    const api = createFakePublicApi(samplePosts, sampleTags)
+    const user = renderApp(api)
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Contact us' }))
+    const form = within(screen.getByRole('dialog', { name: 'Start your project' }))
+    await user.type(form.getByLabelText('Name'), 'Billy')
+    await user.type(form.getByLabelText('Email'), 'billy@example.com')
+    await user.type(form.getByLabelText('What can we help with?'), 'A new gate')
+    await user.click(form.getByRole('button', { name: 'Send message' }))
+
+    expect(api.submitContact).toHaveBeenCalledWith({
+      name: 'Billy',
+      email: 'billy@example.com',
+      message: 'A new gate',
+      website: '',
+    })
+    expect(await form.findByRole('heading', { name: 'Thanks, Billy!' })).toBeInTheDocument()
+  })
+
   it('shows placeholders for unconfigured branding images', () => {
     renderApp(createFakePublicApi([], []))
     expect(screen.getByRole('img', { name: 'Banner image placeholder' })).toBeInTheDocument()

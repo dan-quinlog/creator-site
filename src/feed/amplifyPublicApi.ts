@@ -82,5 +82,12 @@ export function createAmplifyPublicApi(): PublicApi {
       const result = unwrap(await client.queries.myReactions({ postIds }), 'Loading your reactions')
       return Object.fromEntries(result.map((r) => [r.postId, r.emote]))
     },
+
+    async submitContact({ name, email, phone, message, website }) {
+      unwrap(
+        await client.mutations.submitContact({ name, email, phone: phone ?? null, message, website: website ?? null }),
+        'Sending your message',
+      )
+    },
   }
 }
