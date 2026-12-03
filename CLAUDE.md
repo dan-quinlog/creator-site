@@ -12,6 +12,7 @@ A social-feed style site for a local business: business info on the left, a cont
 ## Personalizing for a business
 - Business info, branding images, copy, and reaction emotes live in `src/config/business.ts`.
 - Reaction emotes: each has a stable `id`, a `label`, an `emoji`, and an optional custom `image` (square SVG/PNG in `public/emotes/`) that replaces the emoji. Never rename an `id` once reactions exist; counts are stored under it.
+- Email alert sender (and SES-sandbox recipients, optional inbox link) live in `amplify/alerts.config.ts` (backend-only). An empty `fromAddress` deploys with alerts off.
 - Colors are CSS variables in `src/styles/theme.css`.
 - Placeholder images: top banner, left-column image, right-column CTA image.
 
@@ -21,7 +22,8 @@ A social-feed style site for a local business: business info on the left, a cont
 - Images go to Amplify Storage under `posts/*` (guest/auth read, `Owner` write).
 - Images are resized in the browser before upload (longest edge ≤ 1600px, re-encoded as WebP or JPEG), and the gallery uses fixed aspect-ratio frames with `object-fit: cover`. This way a huge upload can't break the layout.
 - Reactions (Facebook-style): one reaction per visitor per post; choosing another switches it, choosing the same one removes it. Visitors are identified by their Cognito guest identity id (per browser, so clearing storage allows a re-vote; acceptable at this scale). A `react` custom mutation backed by a Lambda writes the visitor's `PostReaction` and adjusts `Post.reactionCounts` in one DynamoDB transaction, so counts can't drift. Clients never write counts directly.
-- Email alerts: a Lambda on the ContactRequest DynamoDB stream reads `SiteSettings` and, if alerts are on, sends via SES. The sender identity must be verified in SES (`us-east-1`).
+- Email alerts: `contactAlert` Lambda on the ContactRequest stream (INSERT only, 3 retries, bisect on error) reads `SiteSettings` (id `SITE`) and, if alerts are on, sends a plain-text email via SES v2 with Reply-To set to the visitor. Deploying creates SES email identities for the sender and any `sandboxRecipients` (each gets a verification link). `ses:SendEmail` is scoped to those identities. While the account's SES is in sandbox mode, recipients must be verified too; production needs SES production access (per account and region) and ideally a domain identity with DKIM.
+- Owner Settings tab: alerts on/off and the alert address (pre-filled with the sign-in email).
 
 ## Data model and access patterns
 The authoritative list is the comment at the top of `amplify/data/resource.ts`. Summary:
@@ -80,7 +82,7 @@ SiteSettings { id: "SITE", emailAlertsEnabled, alertEmail }   (phase 7)
 - Default auth mode is `userPool` (owner). Public calls (`publicFeed`, `react`, `myReactions`, `submitContact`) must pass `authMode: "identityPool"`, so visitors and the signed-in owner alike are identified by their identity id.
 
 ## Build phases (one feature branch + PR into dev each)
-Done: 0 setup · 1 layout shell (theme, grid, placeholders, reactions + tag UI on sample data) · 2 backend (auth, storage, data, publicFeed + reactions Lambdas, tags) · 3 owner tools · 4 live feed (plus photo viewer) · 5 contact form · 6 owner inbox.
+Done: 0 setup · 1 layout shell (theme, grid, placeholders, reactions + tag UI on sample data) · 2 backend (auth, storage, data, publicFeed + reactions Lambdas, tags) · 3 owner tools · 4 live feed (plus photo viewer) · 5 contact form · 6 owner inbox · 7 email alerts (infrastructure; sending needs the SES addresses configured).
 
 Remaining, in order (owner tools moved ahead of the live feed so real content exists to display):
 3. Owner tools: `/admin` route, sign-in (Owner group only), post list by status, create/edit/delete posts (delete also removes its reactions and images), draft/publish, display date, up to 4 images with client-side resize, pick tags on a post, create/rename/delete tags (delete strips the id from posts).
@@ -101,6 +103,7 @@ Remaining, in order (owner tools moved ahead of the live feed so real content ex
 - New posts have `reactionCounts: null` until their first reaction; treat it as `{}`.
 - `.env.local` (gitignored) holds `OWNER_EMAIL` / `OWNER_PASSWORD` for the sandbox test owner. Never commit it or print it.
 - The `nee` SSO role can deploy (via the CDK bootstrap roles) but can't read or write data directly: no DynamoDB, AppSync list, CloudFormation resource, or Cognito admin access. Find the API id in the root stack outputs (`aws cloudformation describe-stacks`, `awsAppsyncApiId`). Tables are named `<Model>-<apiId>-NONE`. Test data has to go through the API.
+- `Stack.of(backend.data.resources.tables[X])` is that table's own nested stack. Constructs that reference a data-stack Lambda (event source mappings, SES identities) go in `Stack.of(lambda)` instead, or the deploy fails with a circular dependency.
 - React StrictMode double-runs effects; guard effects that create records.
 - Run Vitest from `C:\...` (uppercase drive). A lowercase `c:\` cwd loads Vitest twice and every suite fails with "Cannot read properties of undefined (reading 'config')".
 - The same drive-letter issue hits Node scripts (`tsx`) that import project files: Amplify loads twice and `generateClient()` says Amplify isn't configured. Run them from `C:\...` too.
