@@ -62,7 +62,9 @@ backend.submitContact.addEnvironment('CONTACT_TABLE_NAME', contactTable.tableNam
 
 // Contact alerts: new ContactRequest items stream to contactAlert, which emails the owner via SES.
 const alertFn = backend.contactAlert.resources.lambda
-const dataStack = Stack.of(contactTable)
+// Use the Lambda's stack. Stack.of(table) is the table's own nested stack, and putting these there
+// makes a circular dependency (table stack -> mapping -> Lambda -> policy -> table stream).
+const alertStack = Stack.of(alertFn)
 const settingsTable = backend.data.resources.tables['SiteSettings']
 settingsTable.grant(alertFn, 'dynamodb:GetItem')
 
@@ -71,7 +73,8 @@ const streamPolicy = new PolicyStatement({
   resources: [contactTable.tableStreamArn!],
 })
 alertFn.addToRolePolicy(streamPolicy)
-const alertStream = new EventSourceMapping(dataStack, 'ContactAlertStream', {
+// The mapping references the function, which already depends on its role policy (incl. stream read).
+new EventSourceMapping(alertStack, 'ContactAlertStream', {
   target: alertFn,
   eventSourceArn: contactTable.tableStreamArn!,
   startingPosition: StartingPosition.LATEST,
@@ -80,8 +83,6 @@ const alertStream = new EventSourceMapping(dataStack, 'ContactAlertStream', {
   bisectBatchOnError: true,
   filters: [FilterCriteria.filter({ eventName: FilterRule.isEqual('INSERT') })],
 })
-// The function depends on its role policy, so this waits for the stream-read permission.
-alertStream.node.addDependency(alertFn)
 
 backend.contactAlert.addEnvironment('SETTINGS_TABLE_NAME', settingsTable.tableName)
 backend.contactAlert.addEnvironment('ALERT_FROM_ADDRESS', alertsConfig.fromAddress)
@@ -94,7 +95,7 @@ if (alertsConfig.fromAddress) {
   const addresses = [...new Set([alertsConfig.fromAddress, ...alertsConfig.sandboxRecipients].map((a) => a.toLowerCase()))]
   const identities = addresses.map(
     (address) =>
-      new EmailIdentity(dataStack, `AlertIdentity${address.replace(/[^a-z0-9]/g, '')}`, {
+      new EmailIdentity(alertStack, `AlertIdentity${address.replace(/[^a-z0-9]/g, '')}`, {
         identity: Identity.email(address),
       }),
   )
