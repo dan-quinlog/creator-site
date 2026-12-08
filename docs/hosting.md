@@ -114,6 +114,18 @@ Cognito emails the owner a temporary password; they set their own on first sign-
 3. Push or start a build so the branch's backend picks up the variables.
 4. The owner switches on **Email me when someone sends a message** in `/admin` → Settings.
 
+## Troubleshooting
+
+- **A first `cdk deploy` failed and rolled back.** The stack is left in `ROLLBACK_COMPLETE`. Fix the
+  cause and run the same deploy command again: CDK deletes the failed stack and creates it fresh. A
+  failed first deploy creates nothing that lasts, so you need the GitHub token again.
+- **`Policy arn:aws:iam::aws:policy/AmplifyBackendDeployFullAccess does not exist`.** The managed
+  policy lives under `service-role/` (`arn:aws:iam::aws:policy/service-role/AmplifyBackendDeployFullAccess`).
+  The stack uses that path.
+- **Your SSO role can't `describe-stacks` on the hosting stack.** That's expected for a narrowly
+  scoped role. `cdk deploy` works through the CDK bootstrap roles. Use the deploy output, or an admin
+  profile, to read stack outputs.
+
 ## Checklist: standing up a new business
 
 1. Copy the repo for the business.
