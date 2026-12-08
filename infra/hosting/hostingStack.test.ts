@@ -52,7 +52,7 @@ describe('HostingStack', { timeout: 30_000 }, () => {
         Statement: [Match.objectLike({ Principal: { Service: 'amplify.amazonaws.com' } })],
       },
       ManagedPolicyArns: [
-        { 'Fn::Join': ['', Match.arrayWith([Match.stringLikeRegexp('policy/AmplifyBackendDeployFullAccess')])] },
+        { 'Fn::Join': ['', Match.arrayWith([Match.stringLikeRegexp(':iam::aws:policy/service-role/AmplifyBackendDeployFullAccess$')])] },
       ],
     })
     template.hasResourceProperties('AWS::Amplify::App', { IAMServiceRole: { 'Fn::GetAtt': [Match.anyValue(), 'Arn'] } })
