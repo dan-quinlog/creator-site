@@ -83,6 +83,8 @@ describe('App', () => {
     expect(await screen.findByText(/no projects posted yet/i)).toBeInTheDocument()
   })
 
+  // Renders and pages through 23 posts with real user events; it can pass 5 s when the full suite
+  // runs in parallel, so it gets more time than the default.
   it('pages through the feed with Load more, newest first, until the end', async () => {
     const api = createFakePublicApi(manyPosts(23), testTags)
     const user = renderApp(api)
@@ -97,7 +99,7 @@ describe('App', () => {
     expect(titles()).toEqual(Array.from({ length: 23 }, (_, i) => `Project ${i + 1}`))
     expect(feed().getByText("You're all caught up.")).toBeInTheDocument()
     expect(api.fetchFeed).toHaveBeenLastCalledWith({ tagId: null, nextToken: '20', limit: 10 })
-  })
+  }, 15_000)
 
   it('filters by tag through the URL, newest first, and goes back to all', async () => {
     const api = createFakePublicApi(manyPosts(12), testTags)
