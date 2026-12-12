@@ -92,7 +92,9 @@ The first build of each branch takes roughly 10–15 minutes: it creates that br
 ### 5. Create the owner account for each environment
 
 Each branch has its own Cognito user pool, so each needs its own owner. Sign-up is disabled, so
-an admin creates the account. Find the pool id in the branch's backend stack outputs:
+an admin creates the account. Pools are named `<projectName>-<branch>` (e.g. `creator-site-main`),
+so you can find the right one in the Cognito console, or get its id from the branch's backend
+stack outputs:
 
 ```
 aws cloudformation describe-stacks --profile <admin-profile> --region us-east-1 \
@@ -137,7 +139,9 @@ Cognito emails the owner a temporary password; they set their own on first sign-
 1. Copy the repo for the business.
 2. Personalize `src/config/business.ts` (name, info, hours, emotes, CTA copy) and
    `src/styles/theme.css` (colors). Replace the placeholder images.
-3. In `infra/hosting/app.ts`, set `appName` and `repository`.
+3. Set `projectName` in `amplify/project.config.ts` (it names the Amplify app and prefixes resources,
+   e.g. user pools `<projectName>-main` / `<projectName>-staging`) and `repository` in
+   `infra/hosting/app.ts`.
 4. Bootstrap the business's AWS account if it's new (one-time setup above).
 5. Follow steps 1–6.
 6. Optionally add a custom domain to the Amplify app.
