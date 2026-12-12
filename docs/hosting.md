@@ -24,7 +24,10 @@ Branch flow: `feature/*` → `dev` → `staging` → `main`, all through pull re
    ```
    npx cdk bootstrap aws://<account-id>/us-east-1 --profile <profile>
    ```
-2. **SES production access** (only if the site will send email alerts to unverified addresses).
+2. **Amplify app quota.** Each business adds one Amplify app to the account and region. Some accounts
+   start with a low limit (this one allowed 5). Check or raise it in Service Quotas → AWS Amplify → Apps
+   before standing up more businesses.
+3. **SES production access** (only if the site will send email alerts to unverified addresses).
    New accounts start in the SES sandbox, which only sends to verified addresses. Request production
    access in the SES console (Account dashboard → Request production access). This is a support
    request, not infrastructure.
@@ -122,6 +125,9 @@ Cognito emails the owner a temporary password; they set their own on first sign-
 - **`Policy arn:aws:iam::aws:policy/AmplifyBackendDeployFullAccess does not exist`.** The managed
   policy lives under `service-role/` (`arn:aws:iam::aws:policy/service-role/AmplifyBackendDeployFullAccess`).
   The stack uses that path.
+- **`Limit exceeded for resource of type 'AWS::Amplify::App' ... maximum number of apps`.** The account
+  is at its Amplify app quota for the region. Delete an unused app or request an increase (Service
+  Quotas → AWS Amplify → Apps), then deploy again.
 - **Your SSO role can't `describe-stacks` on the hosting stack.** That's expected for a narrowly
   scoped role. `cdk deploy` works through the CDK bootstrap roles. Use the deploy output, or an admin
   profile, to read stack outputs.
