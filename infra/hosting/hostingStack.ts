@@ -48,7 +48,9 @@ export class HostingStack extends Stack {
     const serviceRole = new Role(this, 'AmplifyServiceRole', {
       assumedBy: new ServicePrincipal('amplify.amazonaws.com'),
       description: `Amplify Hosting backend deployments for ${props.appName}`,
-      managedPolicies: [ManagedPolicy.fromAwsManagedPolicyName('AmplifyBackendDeployFullAccess')],
+      // AWS publishes this managed policy under the service-role/ path:
+      // arn:aws:iam::aws:policy/service-role/AmplifyBackendDeployFullAccess
+      managedPolicies: [ManagedPolicy.fromAwsManagedPolicyName('service-role/AmplifyBackendDeployFullAccess')],
     })
 
     const app = new CfnApp(this, 'App', {

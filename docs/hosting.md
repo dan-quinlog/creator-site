@@ -24,7 +24,10 @@ Branch flow: `feature/*` → `dev` → `staging` → `main`, all through pull re
    ```
    npx cdk bootstrap aws://<account-id>/us-east-1 --profile <profile>
    ```
-2. **SES production access** (only if the site will send email alerts to unverified addresses).
+2. **Amplify app quota.** Each business adds one Amplify app to the account and region. Some accounts
+   start with a low limit (this one allowed 5). Check or raise it in Service Quotas → AWS Amplify → Apps
+   before standing up more businesses.
+3. **SES production access** (only if the site will send email alerts to unverified addresses).
    New accounts start in the SES sandbox, which only sends to verified addresses. Request production
    access in the SES console (Account dashboard → Request production access). This is a support
    request, not infrastructure.
@@ -113,6 +116,21 @@ Cognito emails the owner a temporary password; they set their own on first sign-
 2. Click the SES verification link sent to the sender (and sandbox recipients).
 3. Push or start a build so the branch's backend picks up the variables.
 4. The owner switches on **Email me when someone sends a message** in `/admin` → Settings.
+
+## Troubleshooting
+
+- **A first `cdk deploy` failed and rolled back.** The stack is left in `ROLLBACK_COMPLETE`. Fix the
+  cause and run the same deploy command again: CDK deletes the failed stack and creates it fresh. A
+  failed first deploy creates nothing that lasts, so you need the GitHub token again.
+- **`Policy arn:aws:iam::aws:policy/AmplifyBackendDeployFullAccess does not exist`.** The managed
+  policy lives under `service-role/` (`arn:aws:iam::aws:policy/service-role/AmplifyBackendDeployFullAccess`).
+  The stack uses that path.
+- **`Limit exceeded for resource of type 'AWS::Amplify::App' ... maximum number of apps`.** The account
+  is at its Amplify app quota for the region. Delete an unused app or request an increase (Service
+  Quotas → AWS Amplify → Apps), then deploy again.
+- **Your SSO role can't `describe-stacks` on the hosting stack.** That's expected for a narrowly
+  scoped role. `cdk deploy` works through the CDK bootstrap roles. Use the deploy output, or an admin
+  profile, to read stack outputs.
 
 ## Checklist: standing up a new business
 
