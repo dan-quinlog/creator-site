@@ -4,6 +4,8 @@ import { PolicyStatement } from 'aws-cdk-lib/aws-iam'
 import { EventSourceMapping, FilterCriteria, FilterRule, StartingPosition } from 'aws-cdk-lib/aws-lambda'
 import { EmailIdentity, Identity } from 'aws-cdk-lib/aws-ses'
 import { alertsConfig } from './alerts.config'
+import { environmentName, userPoolName } from './naming'
+import { projectConfig } from './project.config'
 import { auth } from './auth/resource'
 import { contactAlert } from './functions/contactAlert/resource'
 import { data } from './data/resource'
@@ -23,9 +25,18 @@ const backend = defineBackend({
 })
 
 // Only an admin can create users (the business owner). Visitors never sign up.
-backend.auth.resources.cfnResources.cfnUserPool.adminCreateUserConfig = {
+const { cfnUserPool } = backend.auth.resources.cfnResources
+cfnUserPool.adminCreateUserConfig = {
   allowAdminCreateUserOnly: true,
 }
+
+// Name the user pool after the project and environment (e.g. "creator-site-main") so it's easy to
+// identify in the console. Renaming updates the pool in place; it is not replaced.
+const environment = environmentName(
+  backend.stack.node.tryGetContext('amplify-backend-type'),
+  backend.stack.node.tryGetContext('amplify-backend-name'),
+)
+cfnUserPool.userPoolName = userPoolName(projectConfig.projectName, environment)
 
 // Reactions Lambda: direct table access, limited to the actions it performs.
 const reactionsFn = backend.reactions.resources.lambda
