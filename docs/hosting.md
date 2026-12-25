@@ -134,14 +134,14 @@ Cognito emails the owner a temporary password; they set their own on first sign-
   scoped role. `cdk deploy` works through the CDK bootstrap roles. Use the deploy output, or an admin
   profile, to read stack outputs.
 
-## Checklist: standing up a new business
+## Checklist: standing up a new site
 
 1. Copy the repo for the business.
 2. Personalize `src/config/business.ts` (name, info, hours, emotes, CTA copy) and
    `src/styles/theme.css` (colors). Replace the placeholder images.
-3. Set `projectName` in `amplify/project.config.ts` (it names the Amplify app and prefixes resources,
-   e.g. user pools `<projectName>-main` / `<projectName>-staging`) and `repository` in
-   `infra/hosting/app.ts`.
+3. Set `projectName` and `repository` in `amplify/project.config.ts`, and `name` in `package.json` to
+   match. They name the Amplify app, its stack (`<projectName>-hosting`), and resources such as user
+   pools (`<projectName>-main`). See `docs/new-site.md` for the full kickoff.
 4. Bootstrap the business's AWS account if it's new (one-time setup above).
 5. Follow steps 1–6.
 6. Optionally add a custom domain to the Amplify app.
