@@ -58,7 +58,13 @@ OWNER_PASSWORD=...
 # Optional: contact email alerts in your sandbox
 ALERT_FROM_ADDRESS=...
 ALERT_SANDBOX_RECIPIENTS=...
+# Only if another stack in the account already manages these SES identities:
+# ALERT_MANAGE_IDENTITIES=false
 ```
+
+An email address can be a CloudFormation-managed SES identity in only **one stack per account and
+region**. If another copy, sandbox, or branch already manages your alert address, set
+`ALERT_MANAGE_IDENTITIES=false` here; your stack then sends from the existing verified identity.
 
 ## 5. AWS: first sandbox
 

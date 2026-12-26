@@ -69,6 +69,9 @@ export MAIN_ALERT_FROM_ADDRESS=alerts@business-domain.com
 export MAIN_ALERT_ADMIN_URL=https://main.<app-domain>/admin
 # Only while the account's SES is in sandbox mode:
 export MAIN_ALERT_SANDBOX_RECIPIENTS=owner@business-domain.com
+# If another stack in this account already manages these SES identities (for example main manages
+# them and staging sends from the same address), set this on the second one:
+export STAGING_ALERT_MANAGE_IDENTITIES=false
 # Same names with STAGING_ for the staging branch.
 ```
 
@@ -130,6 +133,10 @@ Cognito emails the owner a temporary password; they set their own on first sign-
 - **`Limit exceeded for resource of type 'AWS::Amplify::App' ... maximum number of apps`.** The account
   is at its Amplify app quota for the region. Delete an unused app or request an increase (Service
   Quotas → AWS Amplify → Apps), then deploy again.
+- **`... already exists` for an `AWS::SES::EmailIdentity`.** Another stack in the account (another
+  copy, a sandbox, or the other branch) already manages that address. An address can be a managed
+  identity in only one stack. Set `ALERT_MANAGE_IDENTITIES=false` (or the `MAIN_`/`STAGING_` variant)
+  on this one so it sends from the existing verified identity.
 - **Your SSO role can't `describe-stacks` on the hosting stack.** That's expected for a narrowly
   scoped role. `cdk deploy` works through the CDK bootstrap roles. Use the deploy output, or an admin
   profile, to read stack outputs.
