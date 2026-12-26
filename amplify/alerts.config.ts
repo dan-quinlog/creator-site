@@ -14,6 +14,10 @@
  *                             recipient must be verified too. Leave unset once SES has production
  *                             access.
  *   ALERT_ADMIN_URL           optional link to the owner inbox, e.g. https://example.com/admin
+ *   ALERT_MANAGE_IDENTITIES   default true. Set to "false" when another stack in the same account and
+ *                             region already manages these addresses' SES identities (an address can
+ *                             be a CloudFormation-managed identity in only one stack). This stack then
+ *                             sends from the existing, already-verified identity.
  */
 const list = (value: string | undefined) =>
   (value ?? '')
@@ -27,4 +31,5 @@ export const alertsConfig = {
   fromName: process.env.ALERT_FROM_NAME?.trim() || 'Website contact form',
   sandboxRecipients: list(process.env.ALERT_SANDBOX_RECIPIENTS),
   adminUrl: (process.env.ALERT_ADMIN_URL ?? '').trim(),
+  manageIdentities: (process.env.ALERT_MANAGE_IDENTITIES ?? '').trim().toLowerCase() !== 'false',
 }
