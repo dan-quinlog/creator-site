@@ -3,6 +3,7 @@ import { Stack } from 'aws-cdk-lib'
 import { PolicyStatement } from 'aws-cdk-lib/aws-iam'
 import { EventSourceMapping, FilterCriteria, FilterRule, StartingPosition } from 'aws-cdk-lib/aws-lambda'
 import { EmailIdentity, Identity } from 'aws-cdk-lib/aws-ses'
+import { planAlertIdentities } from './alertIdentities'
 import { alertsConfig } from './alerts.config'
 import { environmentName, userPoolName } from './naming'
 import { projectConfig } from './project.config'
@@ -101,19 +102,24 @@ backend.contactAlert.addEnvironment('ALERT_FROM_NAME', alertsConfig.fromName)
 backend.contactAlert.addEnvironment('ALERT_ADMIN_URL', alertsConfig.adminUrl)
 
 // SES identities: the sender, plus recipients while the account is in the SES sandbox. Creating an
-// email identity makes SES send that address a verification link.
-if (alertsConfig.fromAddress) {
-  const addresses = [...new Set([alertsConfig.fromAddress, ...alertsConfig.sandboxRecipients].map((a) => a.toLowerCase()))]
-  const identities = addresses.map(
+// email identity makes SES send that address a verification link. Only one stack per account and
+// region can manage a given address, so other stacks sending from it set ALERT_MANAGE_IDENTITIES=false
+// and reference the existing identity by ARN instead.
+const identityPlan = planAlertIdentities(alertsConfig)
+if (identityPlan.addresses.length > 0) {
+  const created = identityPlan.create.map(
     (address) =>
       new EmailIdentity(alertStack, `AlertIdentity${address.replace(/[^a-z0-9]/g, '')}`, {
         identity: Identity.email(address),
-      }),
+      }).emailIdentityArn,
+  )
+  const referenced = identityPlan.reference.map((address) =>
+    alertStack.formatArn({ service: 'ses', resource: 'identity', resourceName: address }),
   )
   alertFn.addToRolePolicy(
     new PolicyStatement({
       actions: ['ses:SendEmail'],
-      resources: identities.map((identity) => identity.emailIdentityArn),
+      resources: [...created, ...referenced],
     }),
   )
 }
